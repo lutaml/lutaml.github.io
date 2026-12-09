@@ -48,6 +48,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check output
+        run: |
+          if [ ! -f "dist/news-data/newsml.xml" ]; then
+            echo "Error: dist/news-data/newsml.xml was not generated"
+            exit 1
+          fi
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:

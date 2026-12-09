@@ -1,0 +1,5 @@
+id: lutaml
+name: Lutaml
+base: https://www.lutaml.org
+contentDir: src/pages/blog
+outDir: dist/news-data

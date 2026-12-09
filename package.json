@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "build": "astro build && node scripts/emit-newsml.mjs",
+    "preview": "astro preview",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/vue": "^7.0.0",
@@ -15,5 +16,10 @@
     "astro": "^7.3.0",
     "tailwindcss": "^4.3.0",
     "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "js-yaml": "^5.5.1",
+    "marked": "^18.4.1",
+    "newsmlg2": "^0.2.1"
   }
 }
