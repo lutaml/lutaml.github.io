@@ -301,13 +301,13 @@ LXR packages solve the real problems of working with XSD schema ecosystems:
 
 For more details, see the documentation:
 
-- [LXR Packages Guide](/lutaml-xsd/docs/LXR_PACKAGES)
-- [SPA Generation Guide](/lutaml-xsd/docs/SPA_GUIDE)
-- [Package Configuration](/lutaml-xsd/docs/PACKAGE_CONFIGURATION)
+- [LXR Packages Guide](https://github.com/lutaml/lutaml-xsd/blob/main/docs/LXR_PACKAGES.adoc)
+- [SPA Generation Guide](https://github.com/lutaml/lutaml-xsd/blob/main/docs/SPA_GUIDE.adoc)
+- [Package Configuration](https://github.com/lutaml/lutaml-xsd/blob/main/docs/PACKAGE_CONFIGURATION.adoc)
 
 ## Links
 
 - [lutaml-xsd on GitHub](https://github.com/lutaml/lutaml-xsd)
-- [LXR Package Documentation](/lutaml-xsd/docs/LXR_PACKAGES)
-- [SPA Generation Guide](/lutaml-xsd/docs/SPA_GUIDE)
+- [LXR Package Documentation](https://github.com/lutaml/lutaml-xsd/blob/main/docs/LXR_PACKAGES.adoc)
+- [SPA Generation Guide](https://github.com/lutaml/lutaml-xsd/blob/main/docs/SPA_GUIDE.adoc)
 - [LutaML Project](https://lutaml.github.io/)

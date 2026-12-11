@@ -383,7 +383,7 @@ The resulting SPA at [metanorma.github.io/plateau-iur-schema-browser/](https://m
 
 ## Configuration File Reference
 
-For the complete schema of the configuration file, see [`lxr-package-config.schema.json`](/lutaml-xsd/docs/schemas/lxr-package-config.schema.json).
+For the complete schema of the configuration file, see [`lxr-package-config.schema.json`](https://github.com/lutaml/lutaml-xsd/blob/main/docs/schemas/lxr-package-config.schema.json).
 
 ## Summary
 
@@ -399,7 +399,7 @@ The [PLATEAU i-UR Schema Browser](https://metanorma.github.io/plateau-iur-schema
 
 ## Links
 
-- [SPA Guide](/lutaml-xsd/docs/SPA_GUIDE)
-- [SPA Configuration](/lutaml-xsd/docs/SPA_CONFIGURATION)
+- [SPA Guide](https://github.com/lutaml/lutaml-xsd/blob/main/docs/SPA_GUIDE.adoc)
+- [SPA Configuration](https://github.com/lutaml/lutaml-xsd/blob/main/docs/SPA_CONFIGURATION.adoc)
 - [PLATEAU Schema Browser](https://metanorma.github.io/plateau-iur-schema-browser/)
 - [lutaml-xsd on GitHub](https://github.com/lutaml/lutaml-xsd)
