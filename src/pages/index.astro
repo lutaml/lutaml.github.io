@@ -1,6 +1,16 @@
 ---
 import Base from "../layouts/Base.astro";
 import { premierProjects, extendedProjects, features } from "../data/projects";
+
+// The rename announcement post ships separately (#15). Link straight to it
+// when present; otherwise send readers to the blog index.
+const announcementPosts = import.meta.glob(
+  "./blog/2026-12-11-lutaml-model-renamed-to-lutaml.md",
+);
+const announcementUrl =
+  Object.keys(announcementPosts).length > 0
+    ? "/blog/2026-12-11-lutaml-model-renamed-to-lutaml"
+    : "/blog/";
 ---
 <Base title="LutaML — Universal Data Modeller">
   <section class="home-hero">
@@ -24,8 +34,8 @@ import { premierProjects, extendedProjects, features } from "../data/projects";
       <a href="https://github.com/lutaml" class="btn btn-alt">View on GitHub</a>
     </div>
     <p class="home-announcement">
-      The <code>lutaml-model</code> gem is now published as <code>lutaml</code>. See the
-      <a href="/blog/2026-12-11-lutaml-model-renamed-to-lutaml">migration announcement</a>.
+      The <code>lutaml-model</code> gem is now published as <code>lutaml</code>. See the{" "}
+      <a href={announcementUrl}>migration announcement</a>.
     </p>
   </section>
 
