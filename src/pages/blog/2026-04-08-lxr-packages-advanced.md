@@ -340,6 +340,6 @@ These capabilities enable you to build reliable, maintainable XML data pipelines
 
 ## Links
 
-- [LXR Package Internals](/lutaml-xsd/docs/ARCHITECTURE)
-- [Package Composition](/lutaml-xsd/docs/PACKAGE_COMPOSITION)
-- [Package Configuration](/lutaml-xsd/docs/PACKAGE_CONFIGURATION)
+- [LXR Package Internals](https://github.com/lutaml/lutaml-xsd/blob/main/docs/ARCHITECTURE.adoc)
+- [Package Composition](https://github.com/lutaml/lutaml-xsd/blob/main/docs/PACKAGE_COMPOSITION.adoc)
+- [Package Configuration](https://github.com/lutaml/lutaml-xsd/blob/main/docs/PACKAGE_CONFIGURATION.adoc)

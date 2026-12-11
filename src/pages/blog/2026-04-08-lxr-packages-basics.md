@@ -191,10 +191,10 @@ LXR packages solve the real problems of working with XSD schema ecosystems:
 - **Instant loading**: Pre-serialized schemas load in milliseconds, not seconds
 - **Portable distribution**: Single `.lxr` file contains everything needed
 
-For more details, see the [LXR Packages Guide](/lutaml-xsd/docs/LXR_PACKAGES) and [Package Configuration](/lutaml-xsd/docs/PACKAGE_CONFIGURATION).
+For more details, see the [LXR Packages Guide](https://github.com/lutaml/lutaml-xsd/blob/main/docs/LXR_PACKAGES.adoc) and [Package Configuration](https://github.com/lutaml/lutaml-xsd/blob/main/docs/PACKAGE_CONFIGURATION.adoc).
 
 ## Links
 
 - [lutaml-xsd on GitHub](https://github.com/lutaml/lutaml-xsd)
-- [LXR Package Documentation](/lutaml-xsd/docs/LXR_PACKAGES)
+- [LXR Package Documentation](https://github.com/lutaml/lutaml-xsd/blob/main/docs/LXR_PACKAGES.adoc)
 - [PLATEAU Schema Browser](https://metanorma.github.io/plateau-iur-schema-browser/)
