@@ -46,13 +46,22 @@ const updatedLabel = updated
       year: "numeric",
     })
   : "";
-const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+// The rehype permalink plugin appends a "#" to each heading's text; strip it
+// for display.
+const headingText = (text: string) => text.replace(/#$/, "").trim();
+const toc = headings
+  .filter((heading) => heading.depth === 2 || heading.depth === 3)
+  .map((heading) => ({ ...heading, text: headingText(heading.text) }));
+const pageTitle =
+  frontmatter.title ??
+  headings.find((heading) => heading.depth === 1)?.text?.replace(/#$/, "").trim() ??
+  current.title;
 ---
 <Base
-  title={`${current.title} — LutaML`}
+  title={`${pageTitle} — LutaML`}
   description={frontmatter.title
     ? `${frontmatter.title} — LutaML documentation`
-    : "LutaML documentation"}
+    : `${current.title} — LutaML documentation`}
 >
   <div class="guide-layout">
     <aside class="guide-sidebar" aria-label="Guide navigation">
