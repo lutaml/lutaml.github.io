@@ -31,6 +31,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          # Full history so the generated last-updated timestamps reflect
+          # each page's real last commit.
+          fetch-depth: 0
 
       - name: Setup Pages
         id: pages
