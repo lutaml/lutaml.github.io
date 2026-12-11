@@ -115,7 +115,7 @@ LutaML's mission is to provide **universal data modeling** that works with any f
 
 | Project | Description | Category |
 |---------|-------------|----------|
-| [lutaml-model](https://github.com/lutaml/lutaml-model) | Multi-format data modeling (XML, JSON, YAML, TOML) | Core |
+| [lutaml](https://github.com/lutaml/lutaml) | Multi-format data modeling (XML, JSON, YAML, TOML); formerly published as the `lutaml-model` gem | Core |
 | [lutaml-hal](https://github.com/lutaml/lutaml-hal) | HAL API client framework | Core |
 | [expressir](https://github.com/lutaml/expressir) | EXPRESS parser for ISO 10303 | Core |
 | [lutaml-express](https://github.com/lutaml/lutaml-express) | EXPRESS language integration | Extended |
