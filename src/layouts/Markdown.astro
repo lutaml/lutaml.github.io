@@ -1,12 +1,20 @@
 ---
 import Base from "./Base.astro";
-interface Props { frontmatter: { title?: string } }
+import CodeCopy from "../components/CodeCopy.astro";
+
+interface Props {
+  frontmatter: { title?: string; description?: string };
+}
 const { frontmatter } = Astro.props;
 ---
-<Base title={frontmatter.title ? `${frontmatter.title} — LutaML` : "LutaML"}>
+<Base
+  title={frontmatter.title ? `${frontmatter.title} — LutaML` : "LutaML"}
+  description={frontmatter.description}
+>
   <main class="mx-auto max-w-3xl px-6 py-12">
     <article class="prose prose-lg dark:prose-invert max-w-none">
       <slot />
     </article>
+    <CodeCopy />
   </main>
 </Base>

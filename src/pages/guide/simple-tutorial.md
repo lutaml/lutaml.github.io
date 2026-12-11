@@ -1,5 +1,5 @@
 ---
-layout: ../../layouts/Markdown.astro
+layout: ../../layouts/Guide.astro
 ---
 
 # Simple Tutorial

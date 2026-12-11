@@ -1,0 +1,120 @@
+---
+// Site-wide search. The UI is Pagefind's standard UI bundle, generated at
+// build time by `pagefind --site dist`; it is loaded lazily on first open.
+---
+<button
+  id="search-open"
+  type="button"
+  class="icon-button"
+  aria-label="Search the site"
+  aria-haspopup="dialog"
+  aria-controls="search-modal"
+>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" />
+    <path d="m21 21-4.35-4.35" />
+  </svg>
+  <span>Search</span>
+  <span class="search-hint" aria-hidden="true">⌘K</span>
+</button>
+
+<div id="search-modal" class="search-modal" role="dialog" aria-modal="true" aria-label="Search" aria-hidden="true">
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-panel-header">
+      <span>Search the documentation and blog</span>
+      <button type="button" class="search-close" data-search-close aria-label="Close search">×</button>
+    </div>
+    <div id="search"></div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const openButton = document.getElementById('search-open');
+    const searchRoot = document.getElementById('search');
+    if (!modal || !openButton || !searchRoot) return;
+
+    let pagefindReady = false;
+    let pagefindLoading = null;
+    let lastFocused = null;
+
+    const buildPagefindUi = () => {
+      if (pagefindReady) return;
+      if (typeof window.PagefindUI !== 'function') return;
+      new window.PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        resetStyles: false,
+      });
+      pagefindReady = true;
+    };
+
+    const loadPagefind = () => {
+      if (pagefindReady) return Promise.resolve();
+      if (pagefindLoading) return pagefindLoading;
+
+      const stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = '/pagefind/pagefind-ui.css';
+      document.head.appendChild(stylesheet);
+
+      pagefindLoading = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = '/pagefind/pagefind-ui.js';
+        script.async = true;
+        script.onload = () => {
+          buildPagefindUi();
+          resolve();
+        };
+        script.onerror = () => {
+          searchRoot.innerHTML =
+            '<p class="search-unavailable">Search is generated during the production build. Run <code>npm run build</code> to use it locally.</p>';
+          resolve();
+        };
+        document.head.appendChild(script);
+      });
+      return pagefindLoading;
+    };
+
+    const focusSearchInput = () => {
+      const input = searchRoot.querySelector('input');
+      if (input) input.focus();
+    };
+
+    const open = () => {
+      lastFocused = document.activeElement;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+      loadPagefind().then(() => setTimeout(focusSearchInput, 0));
+    };
+
+    const close = () => {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    };
+
+    openButton.addEventListener('click', open);
+    modal.querySelectorAll('[data-search-close]').forEach((el) => {
+      el.addEventListener('click', close);
+    });
+
+    searchRoot.addEventListener('click', (event) => {
+      if (event.target.closest('a')) close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        modal.classList.contains('open') ? close() : open();
+      } else if (event.key === 'Escape' && modal.classList.contains('open')) {
+        close();
+      }
+    });
+  })();
+</script>

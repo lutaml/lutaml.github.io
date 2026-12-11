@@ -7,7 +7,7 @@ authors:
 date: 2026-03-13
 ---
 
-# Introducing LutaML's New Unified Design and Logo
+# Introducing LutaML New Unified Design and Logo
 
 
 The LutaML project site has been redesigned with a unified visual identity.

@@ -1,16 +1,35 @@
 ---
 import Base from "./Base.astro";
 import BlogByline from "../components/BlogByline.astro";
+import CodeCopy from "../components/CodeCopy.astro";
+import lastUpdated from "../data/last-updated.json";
+
 interface Props {
-  frontmatter: { title?: string; authors?: string[]; date?: string };
+  frontmatter: {
+    title?: string;
+    description?: string;
+    authors?: string[];
+    date?: string;
+  };
 }
 const { frontmatter } = Astro.props;
+
+const route = (Astro.url.pathname.replace(/\/+$/, "") || "/").replace(/\/$/, "");
+const updated = lastUpdated[route];
 ---
-<Base title={frontmatter.title ? `${frontmatter.title} — LutaML` : "LutaML"}>
+<Base
+  title={frontmatter.title ? `${frontmatter.title} — LutaML` : "LutaML"}
+  description={frontmatter.description}
+>
   <main class="mx-auto max-w-3xl px-6 py-12">
-    <BlogByline authors={frontmatter.authors} date={frontmatter.date} />
-    <article class="prose prose-lg dark:prose-invert max-w-none">
+    <BlogByline
+      authors={frontmatter.authors}
+      date={frontmatter.date}
+      lastUpdated={updated}
+    />
+    <article class="prose prose-lg dark:prose-invert max-w-none" data-pagefind-body>
       <slot />
     </article>
+    <CodeCopy />
   </main>
 </Base>

@@ -1,0 +1,62 @@
+---
+// Dark-mode switch. The initial class is applied by the inline no-FOUC
+// script in Base.astro; this component only handles user interaction.
+---
+<button
+  id="theme-toggle"
+  type="button"
+  class="icon-button"
+  aria-label="Switch to dark mode"
+  aria-pressed="false"
+  title="Toggle dark mode"
+>
+  <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+  </svg>
+  <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+  </svg>
+</button>
+<script is:inline>
+  (() => {
+    const button = document.getElementById('theme-toggle');
+    if (!button) return;
+
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const storedTheme = () => {
+      try {
+        return localStorage.getItem('lutaml-theme');
+      } catch {
+        return null;
+      }
+    };
+
+    const apply = (dark) => {
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      button.setAttribute('aria-pressed', String(dark));
+      button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    };
+
+    apply(document.documentElement.classList.contains('dark'));
+
+    button.addEventListener('click', () => {
+      const dark = !document.documentElement.classList.contains('dark');
+      apply(dark);
+      try {
+        localStorage.setItem('lutaml-theme', dark ? 'dark' : 'light');
+      } catch {
+        /* localStorage may be unavailable */
+      }
+    });
+
+    systemDark.addEventListener('change', (event) => {
+      // Only follow the system when the user has not made an explicit choice.
+      if (storedTheme()) return;
+      apply(event.matches);
+    });
+  })();
+</script>

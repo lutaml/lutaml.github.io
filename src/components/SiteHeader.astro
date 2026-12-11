@@ -1,0 +1,122 @@
+---
+import { softwareNavItems } from "../data/projects";
+import Search from "./Search.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isGuide = path === "/guide" || path.startsWith("/guide/");
+const introActive = path === "/guide" || path === "/guide/simple-tutorial";
+const docsActive = isGuide && !introActive;
+const blogActive = path === "/blog" || path.startsWith("/blog/");
+const aboutActive = path === "/about";
+---
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="/" class="flex shrink-0 items-center gap-2 text-lg font-bold" aria-label="LutaML home">
+      <img src="/lutaml-logo_logo-full-light.svg" alt="LutaML" class="h-6 light-only" />
+      <img src="/lutaml-logo_logo-full-dark.svg" alt="LutaML" class="h-6 dark-only" />
+    </a>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="menu-toggle"
+      aria-label="Toggle navigation menu"
+      aria-controls="site-menu"
+      aria-expanded="false"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18" />
+      </svg>
+    </button>
+
+    <div id="site-menu" class="site-menu">
+      <a href="/guide/simple-tutorial" class:list={["nav-link", { active: introActive }]}>Introduction</a>
+
+      <div id="software-dropdown" class="nav-dropdown">
+        <button
+          id="software-toggle"
+          type="button"
+          class="nav-dropdown-toggle"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="software-menu"
+        >
+          Software
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id="software-menu" class="nav-dropdown-panel" role="menu" aria-label="Software">
+          {softwareNavItems.map((item) => (
+            <a
+              href={item.link}
+              class="dropdown-item"
+              role="menuitem"
+              target="_blank"
+              rel="noopener"
+            >
+              {item.text}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <a href="/guide/" class:list={["nav-link", { active: docsActive }]}>Documentation</a>
+      <a href="/blog/" class:list={["nav-link", { active: blogActive }]}>Blog</a>
+      <a href="/about" class:list={["nav-link", { active: aboutActive }]}>About</a>
+      <a href="https://github.com/lutaml" class="nav-link" target="_blank" rel="noopener">GitHub</a>
+
+      <Search />
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>
+
+<script is:inline>
+  (() => {
+    const menuToggle = document.getElementById('menu-toggle');
+    const menu = document.getElementById('site-menu');
+    const dropdown = document.getElementById('software-dropdown');
+    const dropdownToggle = document.getElementById('software-toggle');
+    if (!menuToggle || !menu || !dropdown || !dropdownToggle) return;
+
+    const closeMenu = () => {
+      menu.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    menuToggle.addEventListener('click', () => {
+      const open = menu.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    // The search button lives inside the mobile menu; close the menu when
+    // the modal opens so the two overlays do not stack.
+    document.getElementById('search-open')?.addEventListener('click', closeMenu);
+
+    const setDropdown = (open) => {
+      dropdown.classList.toggle('open', open);
+      dropdownToggle.setAttribute('aria-expanded', String(open));
+    };
+
+    dropdownToggle.addEventListener('click', () => {
+      setDropdown(!dropdown.classList.contains('open'));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!dropdown.contains(event.target)) setDropdown(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        setDropdown(false);
+        closeMenu();
+      }
+    });
+  })();
+</script>
