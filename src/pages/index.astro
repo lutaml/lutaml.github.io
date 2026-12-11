@@ -1,42 +1,94 @@
 ---
 import Base from "../layouts/Base.astro";
+import { premierProjects, extendedProjects, features } from "../data/projects";
 ---
-
 <Base title="LutaML — Universal Data Modeller">
-  <section class="mx-auto max-w-4xl px-6 py-20 text-center">
-    <img src="/lutaml-logo_logo-full-light.svg" alt="LutaML" class="mx-auto mb-8 h-16 dark:hidden" />
-    <img src="/lutaml-logo_logo-full-dark.svg" alt="LutaML" class="mx-auto mb-8 h-16 hidden dark:block" />
-    <h1 class="text-4xl font-bold tracking-tight mb-4">Universal Data Modeller</h1>
-    <p class="text-lg text-gray-500 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
+  <section class="home-hero">
+    <img
+      src="/lutaml-logo_logo-full-light.svg"
+      alt="LutaML Logo"
+      class="home-hero-logo light-only"
+    />
+    <img
+      src="/lutaml-logo_logo-full-dark.svg"
+      alt="LutaML Logo"
+      class="home-hero-logo dark-only"
+    />
+    <h1>Universal Data Modeller</h1>
+    <p>
       Define your data models once, use them everywhere. LutaML provides a unified approach
       to data modeling across multiple formats and standards.
     </p>
-    <div class="flex justify-center gap-4">
-      <a href="/guide/simple-tutorial" class="rounded-lg bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800 transition">
-        Get Started
-      </a>
-      <a href="https://github.com/lutaml" class="rounded-lg border border-gray-300 dark:border-gray-700 px-6 py-3 font-medium hover:bg-gray-50 dark:hover:bg-gray-900 transition">
-        View on GitHub
-      </a>
+    <div class="home-hero-actions">
+      <a href="/guide/simple-tutorial" class="btn btn-brand">Get Started</a>
+      <a href="https://github.com/lutaml" class="btn btn-alt">View on GitHub</a>
+    </div>
+    <p class="home-announcement">
+      The <code>lutaml-model</code> gem is now published as <code>lutaml</code>. See the
+      <a href="/blog/2026-12-11-lutaml-model-renamed-to-lutaml">migration announcement</a>.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">
+      <span class="icon" aria-hidden="true">★</span>
+      Premier Projects
+    </h2>
+    <p class="section-description">
+      The core projects that form the foundation of the LutaML ecosystem.
+    </p>
+    <div class="projects-grid">
+      {premierProjects.map((project) => (
+        <div class="project-card featured">
+          <h3>
+            {project.name}
+            {project.version && <span class="version">{project.version}</span>}
+          </h3>
+          <p>{project.description}</p>
+          <div class="links">
+            <a href={project.github} class="primary" target="_blank" rel="noopener">GitHub</a>
+            {project.docs && (
+              <a href={project.docs} class="secondary" target="_blank" rel="noopener">Docs</a>
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-6 py-12">
-    <h2 class="text-2xl font-semibold text-center mb-3">Premier Projects</h2>
-    <p class="text-center text-gray-500 dark:text-gray-400 mb-8">The core projects that form the foundation of the LutaML ecosystem.</p>
-    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      <a href="https://github.com/lutaml/lutaml-model" class="rounded-xl border border-gray-200 dark:border-gray-800 p-6 hover:border-blue-500 transition">
-        <h3 class="font-semibold text-lg mb-2">LutaML Model</h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400">Declarative data modelling with serialization to YAML, JSON, XML, and more.</p>
-      </a>
-      <a href="https://github.com/lutaml/lutaml-store" class="rounded-xl border border-gray-200 dark:border-gray-800 p-6 hover:border-blue-500 transition">
-        <h3 class="font-semibold text-lg mb-2">LutaML Store</h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400">Store-centric API for LutaML Model objects across multiple backends.</p>
-      </a>
-      <a href="https://github.com/lutaml/lutaml-expressir" class="rounded-xl border border-gray-200 dark:border-gray-800 p-6 hover:border-blue-500 transition">
-        <h3 class="font-semibold text-lg mb-2">Expressir</h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400">EXPRESS schema parser and data model for ISO 10303.</p>
-      </a>
+  <section class="section">
+    <h2 class="section-title">
+      <span class="icon" aria-hidden="true">⬡</span>
+      Extended Models
+    </h2>
+    <p class="section-description">
+      Extend LutaML's capabilities with specialized modeling tools.
+    </p>
+    <div class="project-list">
+      {extendedProjects.map((project) => (
+        <div class="project-list-item">
+          <a href={project.github} target="_blank" rel="noopener">{project.name}</a>
+          <span class="category-badge extended">{project.category}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">
+      <span class="icon" aria-hidden="true">✦</span>
+      Features
+    </h2>
+    <div class="features-grid">
+      {features.map((feature) => (
+        <div class="feature-card">
+          <h4>
+            <span aria-hidden="true">{feature.icon}</span>
+            {feature.title}
+          </h4>
+          <p>{feature.description}</p>
+        </div>
+      ))}
     </div>
   </section>
 </Base>
