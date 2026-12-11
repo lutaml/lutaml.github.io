@@ -4,8 +4,9 @@
   "description": "LutaML - Universal data modeller",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/emit-newsml.mjs",
+    "dev": "npm run last-updated && astro dev",
+    "last-updated": "node scripts/generate-last-updated.mjs",
+    "build": "npm run last-updated && astro build && pagefind --site dist && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
     "test": "node --test tests/*.test.mjs"
   },
@@ -18,8 +19,12 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
     "js-yaml": "^5.5.1",
     "marked": "^18.4.1",
-    "newsmlg2": "^0.2.1"
+    "newsmlg2": "^0.2.1",
+    "pagefind": "^1.6.0",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-slug": "^6.0.0"
   }
 }
