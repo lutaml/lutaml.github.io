@@ -1,6 +1,10 @@
 ---
-interface Props { authors?: string[]; date?: string }
-const { authors = [], date } = Astro.props;
+interface Props {
+  authors?: string[];
+  date?: string;
+  lastUpdated?: string;
+}
+const { authors = [], date, lastUpdated } = Astro.props;
 const authorNames = authors.length <= 1
   ? authors[0] ?? ""
   : authors.length === 2
@@ -9,13 +13,16 @@ const authorNames = authors.length <= 1
 const formattedDate = date
   ? new Date(date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
   : "";
+const formattedLastUpdated = lastUpdated
+  ? new Date(lastUpdated).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+  : "";
 ---
 {authorNames || formattedDate ? (
-  <div class="flex flex-col gap-3 rounded-lg border-l-[3px] border-blue-700 dark:border-blue-500 bg-gray-50 dark:bg-gray-900 px-5 py-4 my-6">
+  <div class="my-6 flex flex-col gap-3 rounded-lg border-l-[3px] border-brand bg-[var(--lutaml-bg-soft)] px-5 py-4">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
       {authorNames && (
         <span class="flex items-center gap-2 font-medium">
-          <svg class="text-blue-700 dark:text-blue-400 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="shrink-0 text-brand" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
@@ -23,8 +30,8 @@ const formattedDate = date
         </span>
       )}
       {formattedDate && (
-        <time datetime={date} class="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-          <svg class="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <time datetime={date} class="flex items-center gap-2 text-[var(--lutaml-text-2)]">
+          <svg class="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
             <line x1="16" y1="2" x2="16" y2="6" />
             <line x1="8" y1="2" x2="8" y2="6" />
@@ -34,5 +41,14 @@ const formattedDate = date
         </time>
       )}
     </div>
+    {formattedLastUpdated && (
+      <div class="flex items-center gap-1.5 border-t border-[var(--lutaml-divider)] pt-2 text-[0.8125rem] text-[var(--lutaml-text-3)]">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M23 4v6h-6" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Updated {formattedLastUpdated}</span>
+      </div>
+    )}
   </div>
 ) : null}

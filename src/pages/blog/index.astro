@@ -1,28 +1,47 @@
 ---
 import Base from "../../layouts/Base.astro";
+import lastUpdated from "../../data/last-updated.json";
 
 const modules = import.meta.glob<{ frontmatter: Record<string, any> }>("./*.md", { eager: true });
 const posts = Object.entries(modules)
-  .map(([path, mod]) => ({
-    url: `/blog/${path.replace(/^\.\//, "").replace(/\.md$/, "")}/`,
-    frontmatter: mod.frontmatter,
-  }))
+  .map(([path, mod]) => {
+    const url = `/blog/${path.replace(/^\.\//, "").replace(/\.md$/, "")}/`;
+    return {
+      url,
+      frontmatter: mod.frontmatter,
+      lastUpdated: lastUpdated[url.replace(/\/$/, "")],
+    };
+  })
   .filter((p) => p.frontmatter.title && p.frontmatter.date)
   .sort((a, b) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime());
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+const formatUpdated = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 ---
 <Base title="Blog — LutaML">
   <main class="mx-auto max-w-3xl px-6 py-12">
     <h1 class="text-3xl font-bold mb-8">Blog</h1>
     <div class="flex flex-col gap-6">
       {posts.map((post) => (
-        <a href={post.url} class="rounded-xl border border-gray-200 dark:border-gray-800 p-6 hover:border-blue-600 dark:hover:border-blue-400 transition block">
+        <a href={post.url} class="block rounded-xl border border-[var(--lutaml-divider)] bg-[var(--lutaml-bg-soft)] p-6 transition hover:border-brand hover:shadow-[var(--lutaml-shadow)]">
+          <div class="mb-2 flex flex-wrap items-center gap-3">
+            <time datetime={post.frontmatter.date} class="text-xs font-medium uppercase tracking-wide text-brand">
+              {formatDate(post.frontmatter.date)}
+            </time>
+            {post.lastUpdated && (
+              <span class="updated-badge">Updated {formatUpdated(post.lastUpdated)}</span>
+            )}
+          </div>
           <h2 class="text-xl font-semibold mb-1">{post.frontmatter.title}</h2>
-          <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
-            {new Date(post.frontmatter.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-            {post.frontmatter.authors?.length ? ` · ${post.frontmatter.authors.join(", ")}` : ""}
-          </p>
+          {post.frontmatter.authors?.length ? (
+            <p class="text-sm text-[var(--lutaml-text-3)] mb-2">
+              By {post.frontmatter.authors.join(", ")}
+            </p>
+          ) : null}
           {post.frontmatter.description && (
-            <p class="text-gray-600 dark:text-gray-300">{post.frontmatter.description}</p>
+            <p class="text-[var(--lutaml-text-2)]">{post.frontmatter.description}</p>
           )}
         </a>
       ))}

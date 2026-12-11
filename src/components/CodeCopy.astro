@@ -1,0 +1,43 @@
+---
+// Adds a "Copy" button to every Shiki code block rendered inside an article.
+---
+<script is:inline>
+  (() => {
+    const blocks = document.querySelectorAll('article .astro-code');
+    blocks.forEach((block) => {
+      if (block.querySelector(':scope > .copy-button')) return;
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-button';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-label', 'Copy code to clipboard');
+
+      button.addEventListener('click', async () => {
+        const code = block.querySelector('code');
+        const text = code ? code.textContent : block.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'absolute';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+        }
+        button.textContent = 'Copied';
+        button.classList.add('copied');
+        window.setTimeout(() => {
+          button.textContent = 'Copy';
+          button.classList.remove('copied');
+        }, 2000);
+      });
+
+      block.appendChild(button);
+    });
+  })();
+</script>

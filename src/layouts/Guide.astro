@@ -1,0 +1,117 @@
+---
+import Base from "./Base.astro";
+import CodeCopy from "../components/CodeCopy.astro";
+import lastUpdated from "../data/last-updated.json";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  frontmatter: { title?: string };
+  headings?: Heading[];
+}
+
+const { frontmatter, headings = [] } = Astro.props;
+
+const guides = [
+  { slug: "simple-tutorial", title: "Introduction" },
+  { slug: "annotations", title: "Annotations" },
+  { slug: "associations", title: "Associations" },
+  { slug: "class-enum-abstract-entities", title: "Class/Enum/Abstract Entities" },
+  { slug: "code-comments", title: "Code Comments" },
+];
+
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const route = path === "/guide" ? "/guide" : path;
+const currentSlug =
+  route === "/guide" ? "simple-tutorial" : route.replace(/^\/guide\//, "");
+const activeSlug = guides.some((guide) => guide.slug === currentSlug)
+  ? currentSlug
+  : "simple-tutorial";
+const currentIndex = guides.findIndex((guide) => guide.slug === activeSlug);
+const current = guides[currentIndex] ?? guides[0];
+const previous = currentIndex > 0 ? guides[currentIndex - 1] : null;
+const next = currentIndex < guides.length - 1 ? guides[currentIndex + 1] : null;
+
+// The overview page duplicates the introduction, so it uses the same
+// last-updated entry.
+const updated = lastUpdated[route];
+const updatedLabel = updated
+  ? new Date(updated).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    })
+  : "";
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+<Base
+  title={`${current.title} — LutaML`}
+  description={frontmatter.title
+    ? `${frontmatter.title} — LutaML documentation`
+    : "LutaML documentation"}
+>
+  <div class="guide-layout">
+    <aside class="guide-sidebar" aria-label="Guide navigation">
+      <p class="guide-sidebar-title">Documentation</p>
+      <nav class="guide-nav">
+        {guides.map((guide) => (
+          <a
+            href={`/guide/${guide.slug}`}
+            class:list={["docs-nav-link", { active: guide.slug === activeSlug }]}
+            aria-current={guide.slug === activeSlug ? "page" : undefined}
+          >
+            {guide.title}
+          </a>
+        ))}
+      </nav>
+    </aside>
+
+    <div class="guide-content">
+      <article class="prose prose-lg max-w-none dark:prose-invert" data-pagefind-body>
+        <slot />
+      </article>
+
+      <CodeCopy />
+
+      {updatedLabel && (
+        <p class="guide-last-updated">Last updated: {updatedLabel}</p>
+      )}
+
+      <nav class="guide-pager" aria-label="Guide pagination">
+        {previous ? (
+          <a href={`/guide/${previous.slug}`} class="pager-link previous">
+            <span class="pager-label">Previous</span>
+            {previous.title}
+          </a>
+        ) : (
+          <span></span>
+        )}
+        {next && (
+          <a href={`/guide/${next.slug}`} class="pager-link next">
+            <span class="pager-label">Next</span>
+            {next.title}
+          </a>
+        )}
+      </nav>
+    </div>
+
+    <aside class="guide-toc" aria-label="On this page">
+      {toc.length > 0 && (
+        <>
+          <p class="toc-title">On this page</p>
+          <ul class="toc-list">
+            {toc.map((heading) => (
+              <li class:list={[`toc-depth-${heading.depth}`]}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </aside>
+  </div>
+</Base>

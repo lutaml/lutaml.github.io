@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Page not found — LutaML" description="The page you are looking for could not be found.">
+  <main class="mx-auto max-w-3xl px-6 py-24 text-center">
+    <p class="text-6xl font-bold text-brand">404</p>
+    <h1 class="mt-4 text-3xl font-bold">Page not found</h1>
+    <p class="mx-auto mt-4 max-w-xl text-[var(--lutaml-text-2)]">
+      The page you are looking for has moved or no longer exists. The LutaML
+      guide now lives under <code>/guide/</code> — old <code>/docs/</code> links
+      redirect there automatically.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-4">
+      <a href="/" class="btn btn-brand">Home</a>
+      <a href="/guide/simple-tutorial" class="btn btn-alt">Read the guide</a>
+      <a href="/blog/" class="btn btn-alt">Browse the blog</a>
+    </div>
+  </main>
+</Base>
