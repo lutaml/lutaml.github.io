@@ -35,17 +35,7 @@ export default defineConfig({
       ],
     ],
   },
-  // The VitePress site served the guide under /docs/. Keep those URLs alive
-  // now that the guide lives at /guide/. In a static build Astro emits
-  // meta-refresh pages for these entries (the accepted mechanism on static
-  // hosting such as GitHub Pages).
-  redirects: {
-    "/docs": "/guide/",
-    "/docs/": "/guide/",
-    "/docs/simple-tutorial": "/guide/simple-tutorial",
-    "/docs/annotations": "/guide/annotations",
-    "/docs/associations": "/guide/associations",
-    "/docs/class-enum-abstract-entities": "/guide/class-enum-abstract-entities",
-    "/docs/code-comments": "/guide/code-comments",
-  },
+  // /docs/ is not part of this site: GitHub Pages serves it from the
+  // lutaml/docs repository's own project site under this custom domain, so
+  // legacy /docs/* tutorial redirects must live in that repository.
 });
