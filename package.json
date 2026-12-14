@@ -8,9 +8,11 @@
     "last-updated": "node scripts/generate-last-updated.mjs",
     "build": "npm run last-updated && astro build && pagefind --site dist && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
+    "check:conformance": "node scripts/site-conformance-check.mjs --ignore-prefix /docs/",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vue": "^7.0.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.0",
