@@ -16,7 +16,7 @@ export const projects: Project[] = [
   // Premier Projects
   {
     name: 'lutaml',
-    version: 'v0.12.18',
+    version: 'v0.12.19',
     description: 'Declarative data modeling with serialization to XML, JSON, YAML, TOML, and Hash, executable lens laws, path-addressed views and patches, incremental projection, and native Rust lanes. Formerly published as lutaml-model.',
     github: 'https://github.com/lutaml/lutaml',
     docs: 'https://lutaml.org/guide/simple-tutorial',
