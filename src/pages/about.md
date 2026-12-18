@@ -115,9 +115,13 @@ LutaML's mission is to provide **universal data modeling** that works with any f
 
 | Project | Description | Category |
 |---------|-------------|----------|
-| [lutaml](https://github.com/lutaml/lutaml) | Multi-format data modeling (XML, JSON, YAML, TOML); formerly published as the `lutaml-model` gem | Core |
+| [lutaml](https://github.com/lutaml/lutaml) | Multi-format data modeling (XML, JSON, YAML, TOML, Hash), executable lens laws, incremental projection, and path-addressed editing; formerly published as the `lutaml-model` gem | Core |
+| [lutaml-rs](https://github.com/lutaml/lutaml-rs) | Rust engine: plan executor, parsanol grammar pipeline, native LML pipeline, and Ruby, Python, and WASM bindings | Core |
+| [canon](https://github.com/lutaml/canon) | Semantic comparison and canonicalization for XML, JSON, YAML, and HTML, with a Rust `canon-rs` port | Core |
+| [moxml](https://www.moxml.org) | Cross-language XML processing model with Ruby, Rust, Python, TypeScript, and C runtimes — now an independent project at [moxml.org](https://www.moxml.org) and [github.com/moxml](https://github.com/moxml) | Core |
 | [lutaml-hal](https://github.com/lutaml/lutaml-hal) | HAL API client framework | Core |
 | [expressir](https://github.com/lutaml/expressir) | EXPRESS parser for ISO 10303 | Core |
+| [lutaml-path](https://github.com/lutaml/lutaml-path) | Path expression language, now shipped as `Lutaml::Path` inside `lutaml` | Core |
 | [lutaml-express](https://github.com/lutaml/lutaml-express) | EXPRESS language integration | Extended |
 | [lutaml-uml](https://github.com/lutaml/lutaml-uml) | UML modeling support | Extended |
 | [lutaml-xmi](https://github.com/lutaml/lutaml-xmi) | XMI interchange support | Extended |
