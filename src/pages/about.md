@@ -1,5 +1,7 @@
 ---
 layout: ../layouts/Markdown.astro
+title: "About LutaML"
+description: "About LutaML: the name, logo, mission, ecosystem and how to get involved."
 ---
 
 # About LutaML

@@ -1,5 +1,6 @@
 ---
 layout: ../../layouts/Guide.astro
+description: "Comments and documentation markers in the LutaML language."
 ---
 
 # Code Comments
