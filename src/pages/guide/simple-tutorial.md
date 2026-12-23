@@ -89,9 +89,15 @@ package Ceramics {
 Packages can be nested, and you can reference types using `::` notation:
 
 ```lml
-class Ceramic {
-  // Refers to a type in a nested package
-  attribute tiles, Materials::CeramicTile { cardinality 0..n }
+package Materials {
+  class CeramicTile {
+    attribute dimensions, Float { cardinality 2 }
+  }
+
+  class Ceramic {
+    // Refers to a type in the same package
+    attribute tiles, Materials::CeramicTile { cardinality 0..n }
+  }
 }
 ```
 
@@ -125,10 +131,8 @@ enum FiringProfileEnum {
   value "high"
 }
 
-class FiringProfile {
-  attribute firing_profile, FiringProfile {
-    values FiringProfileEnum
-  }
+class GlazeBatch {
+  attribute firing_profile, FiringProfileEnum
 }
 ```
 

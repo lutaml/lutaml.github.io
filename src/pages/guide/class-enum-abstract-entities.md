@@ -45,7 +45,8 @@ class GlazeTechnique {
 ### Full Syntax
 
 ```lml
-attribute name, Type { cardinality min..max default: value }
+attribute name, String { cardinality 0..1 }
+attribute items, Item { cardinality 0..n }
 ```
 
 ### Attribute Types
@@ -150,6 +151,18 @@ enum GlazeTypes {
 }
 ```
 
+## Abstract Entities
+
+Declare a class abstract so it can serve as a base type without being instantiated directly:
+
+```lml
+class Glaze {
+  abstract true
+
+  attribute name, String
+}
+```
+
 ## Data Types
 
 ### Primitive Types
@@ -168,8 +181,8 @@ primitive Boolean
 Define custom data types with `data_type`:
 
 ```lml
-data_type "Banking Information" {
-  "art code"
+data_type BankingInformation {
+  definition "Banking information code."
 }
 ```
 

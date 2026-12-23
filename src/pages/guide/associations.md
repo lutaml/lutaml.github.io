@@ -97,8 +97,8 @@ class Order {
 | `1` | Exactly one (required) |
 | `0..1` | Zero or one (optional) |
 | `0..n` or `*` | Zero or more |
-| `1..n` or `+` | One or more |
-| `n` | Exactly n |
+| `1..n` | One or more |
+| `n` (a literal number, e.g. `2`) | Exactly n |
 
 ## Validation Rules
 
