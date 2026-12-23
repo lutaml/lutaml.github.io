@@ -31,7 +31,7 @@ class AddressClassProfile {
     with `asciidoc` formatting support
     and list items
   }
-  +addressClassProfile: CharacterString { cardinality 0..1 }
+  +addressClassProfile: CharacterString [0..1]
 }
 ```
 
@@ -39,12 +39,9 @@ class AddressClassProfile {
 
 ```lml
 class AttributeProfile {
-  attribute imlicistAttributeProfile, CharacterString { cardinality 0..1 } {
-    definition {
-      This is an attribute definition
-      with multiple lines
-      end definition
-    }
+  attribute implicitAttributeProfile, CharacterString {
+    cardinality 0..1
+    definition "This is an attribute definition with a multiline block."
   }
 }
 ```
