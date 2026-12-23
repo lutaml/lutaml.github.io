@@ -67,7 +67,9 @@ enum GlazeTechnique {
 For single-line definitions, use a string:
 
 ```lml
-definition "Non-reflective finish"
+class MatteFinish {
+  definition "Non-reflective finish"
+}
 ```
 
 ### Block Format
@@ -75,10 +77,12 @@ definition "Non-reflective finish"
 For multiline definitions, use a block:
 
 ```lml
-definition {
-  Non-reflective finish.
+class MatteFinish {
+  definition {
+    Non-reflective finish.
 
-  A matte finish is a non-reflective finish that is often used in ceramics.
+    A matte finish is a non-reflective finish that is often used in ceramics.
+  }
 }
 ```
 

@@ -5,11 +5,11 @@ import lastUpdated from "../../data/last-updated.json";
 const modules = import.meta.glob<{ frontmatter: Record<string, any> }>("./*.md", { eager: true });
 const posts = Object.entries(modules)
   .map(([path, mod]) => {
-    const url = `/blog/${path.replace(/^\.\//, "").replace(/\.md$/, "")}/`;
+    const url = `/blog/${path.replace(/^\.\//, "").replace(/\.md$/, "")}`;
     return {
       url,
       frontmatter: mod.frontmatter,
-      lastUpdated: lastUpdated[url.replace(/\/$/, "")],
+      lastUpdated: lastUpdated[url],
     };
   })
   .filter((p) => p.frontmatter.title && p.frontmatter.date)
@@ -21,7 +21,7 @@ const formatUpdated = (date: string) =>
   new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 ---
 <Base title="Blog — LutaML">
-  <main class="mx-auto max-w-3xl px-6 py-12">
+  <div class="mx-auto max-w-3xl px-6 py-12">
     <h1 class="text-3xl font-bold mb-8">Blog</h1>
     <div class="flex flex-col gap-6">
       {posts.map((post) => (
@@ -46,5 +46,5 @@ const formatUpdated = (date: string) =>
         </a>
       ))}
     </div>
-  </main>
+  </div>
 </Base>

@@ -403,3 +403,10 @@ The [PLATEAU i-UR Schema Browser](https://metanorma.github.io/plateau-iur-schema
 - [SPA Configuration](https://github.com/lutaml/lutaml-xsd/blob/main/docs/SPA_CONFIGURATION.adoc)
 - [PLATEAU Schema Browser](https://metanorma.github.io/plateau-iur-schema-browser/)
 - [lutaml-xsd on GitHub](https://github.com/lutaml/lutaml-xsd)
+
+> **LXR series (updated 2026-12-23):** This post is the comprehensive SPA
+> generation guide. For building the package first, see the
+> [LXR packages guide](/blog/2026-04-08-lxr-packages-basics),
+> [package internals](/blog/2026-04-08-lxr-packages-advanced), and
+> [LXR package build and SPA site generation](/blog/2026-04-08-lxr-package-spa-generation).
+

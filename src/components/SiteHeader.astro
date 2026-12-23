@@ -31,7 +31,7 @@ const aboutActive = path === "/about";
     </button>
 
     <div id="site-menu" class="site-menu">
-      <a href="/guide/simple-tutorial" class:list={["nav-link", { active: introActive }]}>Introduction</a>
+      <a href="/guide/simple-tutorial" class:list={["nav-link", { active: introActive }]} aria-current={introActive ? "page" : undefined}>Introduction</a>
 
       <div id="software-dropdown" class="nav-dropdown">
         <button
@@ -62,10 +62,10 @@ const aboutActive = path === "/about";
         </div>
       </div>
 
-      <a href="/guide/" class:list={["nav-link", { active: docsActive }]}>Documentation</a>
+      <a href="/guide" class:list={["nav-link", { active: docsActive }]} aria-current={docsActive ? "page" : undefined}>Documentation</a>
       <a href="/docs/" class="nav-link">Specifications</a>
-      <a href="/blog/" class:list={["nav-link", { active: blogActive }]}>Blog</a>
-      <a href="/about" class:list={["nav-link", { active: aboutActive }]}>About</a>
+      <a href="/blog" class:list={["nav-link", { active: blogActive }]} aria-current={blogActive ? "page" : undefined}>Blog</a>
+      <a href="/about" class:list={["nav-link", { active: aboutActive }]} aria-current={aboutActive ? "page" : undefined}>About</a>
       <a href="https://github.com/lutaml" class="nav-link" target="_blank" rel="noopener">GitHub</a>
 
       <Search />
@@ -100,13 +100,51 @@ const aboutActive = path === "/about";
     // the modal opens so the two overlays do not stack.
     document.getElementById('search-open')?.addEventListener('click', closeMenu);
 
+    const dropdownItems = Array.from(document.querySelectorAll('#software-menu a'));
+
     const setDropdown = (open) => {
       dropdown.classList.toggle('open', open);
       dropdownToggle.setAttribute('aria-expanded', String(open));
     };
 
+    const focusDropdownItem = (index) => {
+      if (!dropdownItems.length) return;
+      const item = dropdownItems[(index + dropdownItems.length) % dropdownItems.length];
+      item.focus();
+    };
+
     dropdownToggle.addEventListener('click', () => {
       setDropdown(!dropdown.classList.contains('open'));
+    });
+
+    dropdownToggle.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        setDropdown(true);
+        focusDropdownItem(event.key === 'ArrowDown' ? 0 : dropdownItems.length - 1);
+      }
+    });
+
+    dropdownItems.forEach((item, index) => {
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          focusDropdownItem(index + 1);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          focusDropdownItem(index - 1);
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          focusDropdownItem(0);
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          focusDropdownItem(dropdownItems.length - 1);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          setDropdown(false);
+          dropdownToggle.focus();
+        }
+      });
     });
 
     document.addEventListener('click', (event) => {
@@ -114,9 +152,15 @@ const aboutActive = path === "/about";
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        setDropdown(false);
-        closeMenu();
+      if (event.key !== 'Escape') return;
+      const menuWasOpen = menu.classList.contains('open');
+      const dropdownWasOpen = dropdown.classList.contains('open');
+      setDropdown(false);
+      closeMenu();
+      if (dropdownWasOpen) {
+        dropdownToggle.focus();
+      } else if (menuWasOpen) {
+        menuToggle.focus();
       }
     });
   })();

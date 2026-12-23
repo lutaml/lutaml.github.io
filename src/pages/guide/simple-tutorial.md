@@ -109,8 +109,10 @@ package Materials {
 Specify the allowed number of values for an attribute:
 
 ```lml
-attribute batch_ids, String { cardinality 0..n }
-attribute coordinates, Float { cardinality 2 }
+class Ceramic {
+  attribute batch_ids, String { cardinality 0..n }
+  attribute coordinates, Float { cardinality 2 }
+}
 ```
 
 ### Values Constraint
@@ -118,8 +120,10 @@ attribute coordinates, Float { cardinality 2 }
 Restrict an attribute to a specific set of values:
 
 ```lml
-attribute firing_profile, FiringProfile {
-  values { "low", "medium", "high" }
+class Ceramic {
+  attribute firing_profile, FiringProfile {
+    values { "low", "medium", "high" }
+  }
 }
 ```
 
@@ -142,8 +146,10 @@ class GlazeBatch {
 Use regular expressions to validate string values:
 
 ```lml
-attribute color, String {
-  pattern /\A#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})\z/
+class Ceramic {
+  attribute color, String {
+    pattern /\A#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})\z/
+  }
 }
 ```
 
@@ -263,12 +269,12 @@ package Ceramics {
 }
 
 instances Tiles {
-  Ceramics::CeramicTile "tile_001" {
+  instance "tile_001" Ceramics::CeramicTile {
     dimensions = [30.5, 30.5]
     firing_profile = "high"
   }
 
-  Ceramics::CeramicTile "tile_002" {
+  instance "tile_002" Ceramics::CeramicTile {
     dimensions = [40.0, 60.0]
     firing_profile = "medium"
   }

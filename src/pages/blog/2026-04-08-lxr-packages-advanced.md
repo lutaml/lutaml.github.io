@@ -110,10 +110,10 @@ namespace_mappings:
 schema_location_mappings:
   # Map GML HTTP URLs to local files
   - from: '^http://schemas\.opengis\.net/gml/3\.1\.1/(?:base/)?(.+\.xsd)$'
-    to: schemas/codesynthesis-gml-3.2.1/gml/3.2.1/\1
+    to: schemas/codesynthesis-gml-3.2.1/gml/3.2.1/
     pattern: true
   - from: '^http://schemas\.opengis\.net/gml/3\.2\.1/(.+\.xsd)$'
-    to: schemas/codesynthesis-gml-3.2.1/gml/3.2.1/\1
+    to: schemas/codesynthesis-gml-3.2.1/gml/3.2.1/
     pattern: true
 ```
 
@@ -157,7 +157,7 @@ But GML 3.1.1 has a critical issue: its schema locations reference deprecated W3
 ```yaml
 # Map GML 3.1.1 HTTP URLs to GML 3.2.1 local files
 - from: '^http://schemas\.opengis\.net/gml/3\.1\.1/(?:base/)?(.+\.xsd)$'
-  to: ../../spec/fixtures/codesynthesis-gml-3.2.1/gml/3.2.1/\1
+  to: ../../spec/fixtures/codesynthesis-gml-3.2.1/gml/3.2.1/
   pattern: true
 ```
 
@@ -171,17 +171,17 @@ Remapping rules support **regular expressions** for flexible matching:
 schema_location_mappings:
   # Map CityGML HTTP URLs to local files
   - from: '^http://schemas\.opengis\.net/citygml/2\.0/(.+\.xsd)$'
-    to: schemas/citygml/2.0/\1
+    to: schemas/citygml/2.0/
     pattern: true
 
   # Map ISO 19139 relative paths (gmd, gco, gss, gts, gmx, gsr)
   - from: '(?:\.\./)+((?:gmd|gco|gss|gts|gmx|gsr)/(.+\.xsd))$'
-    to: schemas/codesynthesis-gml-3.2.1/iso/19139/20070417/\1
+    to: schemas/codesynthesis-gml-3.2.1/iso/19139/20070417/
     pattern: true
 
   # Map bare ISO 19139 schema filenames
   - from: '^(gmd|gco|gss|gts|gmx|gsr)\.xsd$'
-    to: schemas/codesynthesis-gml-3.2.1/iso/19139/20070417/\1/\1.xsd
+    to: schemas/codesynthesis-gml-3.2.1/iso/19139/20070417//.xsd
     pattern: true
 ```
 
@@ -343,3 +343,9 @@ These capabilities enable you to build reliable, maintainable XML data pipelines
 - [LXR Package Internals](https://github.com/lutaml/lutaml-xsd/blob/main/docs/ARCHITECTURE.adoc)
 - [Package Composition](https://github.com/lutaml/lutaml-xsd/blob/main/docs/PACKAGE_COMPOSITION.adoc)
 - [Package Configuration](https://github.com/lutaml/lutaml-xsd/blob/main/docs/PACKAGE_CONFIGURATION.adoc)
+
+> **LXR series (updated 2026-12-23):** This post covers LXR package internals.
+> Start with the [LXR packages guide](/blog/2026-04-08-lxr-packages-basics);
+> see also [LXR package build and SPA site generation](/blog/2026-04-08-lxr-package-spa-generation)
+> and [SPA mode documentation](/blog/2026-04-08-spa-generation).
+

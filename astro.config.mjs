@@ -1,12 +1,11 @@
 import { defineConfig } from "astro/config";
-import vue from "@astrojs/vue";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 
 export default defineConfig({
-  integrations: [vue(), sitemap()],
+  integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
   site: "https://www.lutaml.org",
   markdown: {

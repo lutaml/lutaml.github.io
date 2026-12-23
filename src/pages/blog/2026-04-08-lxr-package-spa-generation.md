@@ -134,17 +134,17 @@ files:
 schema_location_mappings:
   # Map GML 3.1.1 URLs to GML 3.2.1 local files
   - from: '^http://schemas\.opengis\.net/gml/3\.1\.1/(?:base/)?(.+\.xsd)$'
-    to: ../../spec/fixtures/codesynthesis-gml-3.2.1/gml/3.2.1/\1
+    to: ../../spec/fixtures/codesynthesis-gml-3.2.1/gml/3.2.1/
     pattern: true
 
   # Map CityGML HTTP URLs to local files
   - from: '^http://schemas\.opengis\.net/citygml/2\.0/(.+\.xsd)$'
-    to: ../../spec/fixtures/citygml/2.0/\1
+    to: ../../spec/fixtures/citygml/2.0/
     pattern: true
 
   # Map ISO 19139 relative paths
   - from: '(?:\.\./)+((?:gmd|gco|gss|gts|gmx|gsr)/(.+\.xsd))$'
-    to: ../../spec/fixtures/codesynthesis-gml-3.2.1/iso/19139/20070417/\1
+    to: ../../spec/fixtures/codesynthesis-gml-3.2.1/iso/19139/20070417/
     pattern: true
 
 namespace_mappings:
@@ -311,3 +311,10 @@ For more details, see the documentation:
 - [LXR Package Documentation](https://github.com/lutaml/lutaml-xsd/blob/main/docs/LXR_PACKAGES.adoc)
 - [SPA Generation Guide](https://github.com/lutaml/lutaml-xsd/blob/main/docs/SPA_GUIDE.adoc)
 - [LutaML Project](https://www.lutaml.org/)
+
+> **LXR series (updated 2026-12-23):** This post covers LXR package builds and
+> quick SPA generation. For the comprehensive SPA configuration reference see
+> [Generating Interactive Schema Documentation with SPA Mode](/blog/2026-04-08-spa-generation);
+> for package concepts see the [LXR packages guide](/blog/2026-04-08-lxr-packages-basics)
+> and [package internals](/blog/2026-04-08-lxr-packages-advanced).
+

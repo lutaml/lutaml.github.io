@@ -14,6 +14,14 @@ const {
 } = Astro.props;
 const canonicalPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const canonicalURL = new URL(canonicalPath, Astro.site ?? "https://www.lutaml.org").href;
+const ogImageURL = new URL("/og-image.png", Astro.site ?? "https://www.lutaml.org").href;
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "LutaML",
+  url: "https://www.lutaml.org",
+  description: "LutaML is a universal bidirectional layer between information models and their representations.",
+});
 ---
 <!doctype html>
 <html lang="en">
@@ -28,9 +36,16 @@ const canonicalURL = new URL(canonicalPath, Astro.site ?? "https://www.lutaml.or
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonicalURL} />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content={ogImageURL} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="LutaML — Universal Data Modeller" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImageURL} />
+  <meta name="twitter:image:alt" content="LutaML — Universal Data Modeller" />
+  <script type="application/ld+json" set:html={structuredData} />
   <link rel="alternate" type="application/newsml+xml" href="/news-data/newsml.xml" title="LutaML NewsML-G2 feed" />
   <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -65,7 +80,7 @@ const canonicalURL = new URL(canonicalPath, Astro.site ?? "https://www.lutaml.or
   <footer class="site-footer">
     <p>An open source project of <a href="https://www.ribose.com">Ribose</a></p>
     <p class="mt-1">
-      <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>
+      <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>
     </p>
     <p class="mt-1">Copyright © 2026 Ribose</p>
   </footer>

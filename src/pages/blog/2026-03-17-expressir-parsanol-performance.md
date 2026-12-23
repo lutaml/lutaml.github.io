@@ -10,7 +10,7 @@ date: 2026-03-17
 # Expressir 2.2 - Faster EXPRESS Parsing with Parsanol
 
 
-We latest release of Expressir ("EXPRESS in Ruby") includes a major performance
+The latest release of Expressir ("EXPRESS in Ruby") includes a major performance
 improvement: **integration with Parsanol**, a Rust-based parser generator.
 
 This brings dramatic speed improvements for parsing EXPRESS schemas,
@@ -88,11 +88,11 @@ Average time: ~38.6 seconds per parse (measured)
 
 ```
 Schema: geometric_model_schema.exp
-Lines: 733
+Lines: 8,993
 Average time: ~2.73 seconds per parse (measured)
 ```
 
-That's approximately **1.5x faster** when the native extension is available!
+On the full 23-schema SRL benchmark below, the end-to-end speedup with the native extension is about **1.5x**.
 
 For the even larger `mathematical_functions_schema` (15,398 lines):
 

@@ -39,61 +39,6 @@ The LutaML logo adapts beautifully to light and dark modes, with each version re
 
 **In dark mode**, the boxes reveal their hidden treasure — golden interiors that shimmer through the transparent sections. This symbolizes the valuable data structures and insights that emerge when you look deeper into your models. The "LutaML" text also transforms to a warm gold color, reflecting the precious nature of well-modeled data.
 
-<style>
-.logo-showcase {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 2rem;
-  margin: 2rem 0;
-}
-
-.logo-card {
-  padding: 2rem;
-  border-radius: 12px;
-  text-align: center;
-}
-
-.logo-card-header {
-  font-weight: 600;
-  margin-bottom: 1rem;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.light-card {
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-  border: 1px solid #cbd5e1;
-}
-
-.light-card .logo-card-header {
-  color: #475569;
-}
-
-.dark-card {
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  border: 1px solid #334155;
-}
-
-.dark-card .logo-card-header {
-  color: #94a3b8;
-}
-
-.logo-display {
-  max-width: 220px;
-  height: auto;
-}
-
-@media (max-width: 640px) {
-  .logo-showcase {
-    grid-template-columns: 1fr;
-  }
-
-  .logo-display {
-    max-width: 180px;
-  }
-}
-</style>
 
 ### The Colors
 
