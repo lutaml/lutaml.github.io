@@ -33,7 +33,7 @@ Reference instances across packages using the `::` notation:
 require "materials.lml"
 
 instances Tiles {
-  Materials::CeramicTile "tile_001" {
+  instance "tile_001" Materials::CeramicTile {
     dimensions = [30.0, 30.0]
     firing_profile = "medium"
   }

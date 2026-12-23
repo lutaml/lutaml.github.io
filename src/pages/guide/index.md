@@ -19,6 +19,7 @@ representations. These guides cover the LML language and the Ruby runtime.
 - [Associations](/guide/associations) — references and cardinality.
 - [Classes, Enums, and Data Types](/guide/class-enum-abstract-entities) — modelling building blocks.
 - [Code Comments](/guide/code-comments) — comments and documentation markers.
+- [Current Features](/guide/features) — complement, incremental projection, path editing, validation, schemas, native engines and LML.
 
 ## Reference
 

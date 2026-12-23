@@ -83,3 +83,20 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+
+  lml-snippets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - name: Install lutaml
+        run: gem install lutaml --no-document
+
+      - name: Validate LML snippets
+        run: ruby scripts/validate-lml-snippets.rb

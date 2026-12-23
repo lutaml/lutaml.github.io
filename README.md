@@ -16,6 +16,19 @@ npm test        # Build and run the NewsML regression tests
 
 Requires Node.js 22 or newer (CI uses Node 24).
 
+The build-time packages (`marked`, `js-yaml`, `newsmlg2`, `pagefind` and the
+rehype plugins) are `devDependencies`; `npm ci` installs them for the build.
+
+## Validating the LML guide snippets
+
+```bash
+gem install lutaml
+ruby scripts/validate-lml-snippets.rb
+```
+
+Extracts every ```lml fence under `src/pages/` and parses it with
+`Lutaml::Lml.parse_document`; CI runs it in the `lml-snippets` job.
+
 ## Adding Blog Posts
 
 Create a dated Markdown file under `src/pages/blog/` named

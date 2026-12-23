@@ -47,17 +47,21 @@ The `definition` block creates documentation that is preserved with the model:
 ### Single-line Definition
 
 ```lml
-definition "Non-reflective finish"
+class MatteFinish {
+  definition "Non-reflective finish"
+}
 ```
 
 ### Multi-line Definition
 
 ```lml
-definition {
-  Non-reflective finish.
+class MatteFinish {
+  definition {
+    Non-reflective finish.
 
-  A matte finish is a non-reflective finish
-  that is often used in ceramics.
+    A matte finish is a non-reflective finish
+    that is often used in ceramics.
+  }
 }
 ```
 
@@ -75,7 +79,7 @@ class Ceramic {
 
 ```lml
 class Figure {
-  attribute radius, Float {
+  radius: Float {
     definition {
       Radius of the Figure in centimeters.
     }

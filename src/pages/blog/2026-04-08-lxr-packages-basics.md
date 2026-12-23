@@ -198,3 +198,9 @@ For more details, see the [LXR Packages Guide](https://github.com/lutaml/lutaml-
 - [lutaml-xsd on GitHub](https://github.com/lutaml/lutaml-xsd)
 - [LXR Package Documentation](https://github.com/lutaml/lutaml-xsd/blob/main/docs/LXR_PACKAGES.adoc)
 - [PLATEAU Schema Browser](https://metanorma.github.io/plateau-iur-schema-browser/)
+
+> **LXR series (updated 2026-12-23):** This guide covers LXR package concepts
+> and usage. See also [LXR package internals](/blog/2026-04-08-lxr-packages-advanced),
+> [LXR package build and SPA site generation](/blog/2026-04-08-lxr-package-spa-generation),
+> and [SPA mode documentation](/blog/2026-04-08-spa-generation).
+

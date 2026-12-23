@@ -46,8 +46,10 @@ class GlazeTechnique {
 ### Full Syntax
 
 ```lml
-attribute name, String { cardinality 0..1 }
-attribute items, Item { cardinality 0..n }
+class Example {
+  attribute name, String { cardinality 0..1 }
+  attribute items, Item { cardinality 0..n }
+}
 ```
 
 ### Attribute Types
@@ -86,7 +88,7 @@ class Figure {
 
 ```lml
 class Figure {
-  attribute radius, Float {
+  radius: Float {
     definition {
       Radius of the Figure
     }

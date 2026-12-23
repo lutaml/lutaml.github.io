@@ -22,7 +22,7 @@ const updated = lastUpdated[route];
   description={frontmatter.description}
   type="article"
 >
-  <main class="mx-auto max-w-3xl px-6 py-12">
+  <div class="mx-auto max-w-3xl px-6 py-12">
     <BlogByline
       authors={frontmatter.authors}
       date={frontmatter.date}
@@ -32,5 +32,5 @@ const updated = lastUpdated[route];
       <slot />
     </article>
     <CodeCopy />
-  </main>
+  </div>
 </Base>

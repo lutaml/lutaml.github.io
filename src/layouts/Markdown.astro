@@ -11,10 +11,10 @@ const { frontmatter } = Astro.props;
   title={frontmatter.title ? `${frontmatter.title} — LutaML` : "LutaML"}
   description={frontmatter.description}
 >
-  <main class="mx-auto max-w-3xl px-6 py-12">
+  <div class="mx-auto max-w-3xl px-6 py-12">
     <article class="prose prose-lg dark:prose-invert max-w-none">
       <slot />
     </article>
     <CodeCopy />
-  </main>
+  </div>
 </Base>
