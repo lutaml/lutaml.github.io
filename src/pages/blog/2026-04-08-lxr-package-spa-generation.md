@@ -310,4 +310,4 @@ For more details, see the documentation:
 - [lutaml-xsd on GitHub](https://github.com/lutaml/lutaml-xsd)
 - [LXR Package Documentation](https://github.com/lutaml/lutaml-xsd/blob/main/docs/LXR_PACKAGES.adoc)
 - [SPA Generation Guide](https://github.com/lutaml/lutaml-xsd/blob/main/docs/SPA_GUIDE.adoc)
-- [LutaML Project](https://lutaml.github.io/)
+- [LutaML Project](https://www.lutaml.org/)

@@ -16,16 +16,16 @@ export const projects: Project[] = [
   // Premier Projects
   {
     name: 'lutaml',
-    version: 'v0.12.19',
+    version: 'v0.12.37',
     description: 'Declarative data modeling with serialization to XML, JSON, YAML, TOML, and Hash, executable lens laws, path-addressed views and patches, incremental projection, and native Rust lanes. Formerly published as lutaml-model.',
     github: 'https://github.com/lutaml/lutaml',
-    docs: 'https://lutaml.org/guide/simple-tutorial',
+    docs: 'https://www.lutaml.org/guide/',
     featured: true,
     category: 'Core',
   },
   {
     name: 'lutaml-rs',
-    version: 'v0.1.1',
+    version: 'v0.1.5',
     description: 'Rust engine for LutaML: plan executor, parsanol grammar pipeline and lenses, native LML document pipeline, portable declarations, and Ruby, Python, and WASM bindings.',
     github: 'https://github.com/lutaml/lutaml-rs',
     featured: true,
@@ -51,7 +51,7 @@ export const projects: Project[] = [
   },
   {
     name: 'canon-rs',
-    version: 'v0.1.0',
+    version: 'v0.1.2',
     description: 'Rust port of the canon contract: canonical forms, SHA-256 digests, and canonical-equivalence comparison with structured differences for XML, JSON (RFC 8785 JCS), and YAML. The equivalence oracle for lutaml-rs.',
     github: 'https://github.com/lutaml/canon/tree/main/canon-rs',
     docs: 'https://crates.io/crates/canon-rs',
@@ -60,7 +60,7 @@ export const projects: Project[] = [
   },
   {
     name: 'moxml',
-    version: 'v0.1.9',
+    version: 'v0.6.64',
     description: 'Cross-language XML processing model with runtimes for Ruby, Rust, Python, TypeScript, and C, a shared conformance suite, and canonical XML and digest faces. Independent project at moxml.org.',
     github: 'https://github.com/moxml',
     docs: 'https://www.moxml.org',

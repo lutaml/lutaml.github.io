@@ -57,4 +57,4 @@ With those model fixes plus the lutaml 0.12.16 CDATA fix, the three reference do
 - [metanorma/sts-ruby#102 — fix: bind namespaced child rules by local name](https://github.com/metanorma/sts-ruby/pull/102)
 - [metanorma/sts-ruby#98](https://github.com/metanorma/sts-ruby/issues/98) · [metanorma/sts-ruby#71](https://github.com/metanorma/sts-ruby/issues/71)
 - [lutaml on RubyGems](https://rubygems.org/gems/lutaml)
-- [LutaML Project](https://lutaml.github.io/)
+- [LutaML Project](https://www.lutaml.org/)

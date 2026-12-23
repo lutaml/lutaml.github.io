@@ -9,13 +9,15 @@ date: 2026-12-11
 
 # lutaml-model Is Now lutaml
 
-We have renamed the core LutaML data-model gem. The library previously published as `lutaml-model` — declarative data models that serialize to XML, JSON, YAML, TOML, and Hash — is now published as **`lutaml`** on [RubyGems](https://rubygems.org/gems/lutaml), and the GitHub repository `lutaml/lutaml-model` has been renamed to [lutaml/lutaml](https://github.com/lutaml/lutaml). The current 0.12 line (0.12.0 through 0.12.3) is available today.
+> **Update (2026-12-23):** Releases have continued past 0.12.3; see the [lutaml versions](https://rubygems.org/gems/lutaml/versions) page for the current release line. The compatibility shim is published.
+
+We have renamed the core LutaML data-model gem. The library previously published as `lutaml-model` — declarative data models that serialize to XML, JSON, YAML, TOML, and Hash — is now published as **`lutaml`** on [RubyGems](https://rubygems.org/gems/lutaml), and the GitHub repository `lutaml/lutaml-model` has been renamed to [lutaml/lutaml](https://github.com/lutaml/lutaml). The rename shipped in the 0.12 line.
 
 ## What Changed
 
 The gem and its repository now carry the project's own name:
 
-- The RubyGems gem `lutaml-model` is retired, and the library is published as `lutaml`. The current releases on the 0.12 line are 0.12.0, 0.12.1, 0.12.2, and 0.12.3.
+- The RubyGems gem `lutaml-model` is retired, and the library is published as `lutaml`. Releases continue on the 0.12 line.
 - The GitHub repository `lutaml/lutaml-model` is now [lutaml/lutaml](https://github.com/lutaml/lutaml). Existing links to the old repository name continue to work through GitHub's redirects.
 - The library's entry point is unchanged: every `require "lutaml/model"` keeps working exactly as before.
 
@@ -46,4 +48,4 @@ The migration is already complete across the Metanorma ecosystem: metanorma, met
 - [Master migration issue (lutaml/lutaml#1409)](https://github.com/lutaml/lutaml/issues/1409)
 - [CLI incorporation plan (lutaml/lutaml#1573)](https://github.com/lutaml/lutaml/issues/1573)
 - [lutaml-legacy (archived umbrella)](https://github.com/lutaml/lutaml-legacy)
-- [LutaML Project](https://lutaml.github.io/)
+- [LutaML Project](https://www.lutaml.org/)

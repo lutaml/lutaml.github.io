@@ -227,4 +227,4 @@ greater speedups as the native integration is optimized.
 - [Expressir on GitHub](https://github.com/lutaml/expressir)
 - [Expressir Documentation](https://github.com/lutaml/expressir#readme)
 - [Parsanol on GitHub](https://github.com/lutaml/parsanol)
-- [LutaML Project](https://lutaml.github.io/)
+- [LutaML Project](https://www.lutaml.org/)
