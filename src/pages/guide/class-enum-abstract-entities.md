@@ -1,5 +1,6 @@
 ---
 layout: ../../layouts/Guide.astro
+description: "Classes, enums, data types and abstract entities in the LutaML language."
 ---
 
 # Classes, Enums, and Data Types

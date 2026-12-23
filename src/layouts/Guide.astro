@@ -10,7 +10,7 @@ interface Heading {
 }
 
 interface Props {
-  frontmatter: { title?: string };
+  frontmatter: { title?: string; description?: string };
   headings?: Heading[];
 }
 
@@ -60,9 +60,10 @@ const pageTitle =
 ---
 <Base
   title={`${pageTitle} — LutaML`}
-  description={frontmatter.title
-    ? `${frontmatter.title} — LutaML documentation`
-    : `${current.title} — LutaML documentation`}
+  description={frontmatter.description ??
+    (frontmatter.title
+      ? `${frontmatter.title} — LutaML documentation`
+      : `${current.title} — LutaML documentation`)}
 >
   <div class="guide-layout">
     <aside class="guide-sidebar" aria-label="Guide navigation">

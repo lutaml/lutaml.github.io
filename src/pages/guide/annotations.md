@@ -1,5 +1,6 @@
 ---
 layout: ../../layouts/Guide.astro
+description: "Annotations and documentation blocks in the LutaML language."
 ---
 
 # Annotations

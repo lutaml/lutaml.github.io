@@ -1,5 +1,6 @@
 ---
 layout: ../../layouts/Guide.astro
+description: "Associations, references and cardinality in the LutaML language."
 ---
 
 # Associations and References

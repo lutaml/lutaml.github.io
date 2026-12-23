@@ -1,5 +1,6 @@
 ---
 layout: ../../layouts/Guide.astro
+description: "Overview of the LutaML guides and reference links."
 ---
 
 # LutaML Guides

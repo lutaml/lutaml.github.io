@@ -1,5 +1,6 @@
 ---
 layout: ../../layouts/Guide.astro
+description: "A step-by-step introduction to the LutaML language: classes, attributes, types, enums and constraints."
 ---
 
 # Simple Tutorial

@@ -5,8 +5,15 @@ import SiteHeader from "../components/SiteHeader.astro";
 interface Props {
   title: string;
   description?: string;
+  type?: string;
 }
-const { title, description = "Universal data modeller" } = Astro.props;
+const {
+  title,
+  description = "LutaML is a universal bidirectional layer between information models and their representations.",
+  type = "website",
+} = Astro.props;
+const canonicalPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const canonicalURL = new URL(canonicalPath, Astro.site ?? "https://www.lutaml.org").href;
 ---
 <!doctype html>
 <html lang="en">
@@ -15,6 +22,16 @@ const { title, description = "Universal data modeller" } = Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalURL} />
+  <meta property="og:site_name" content="LutaML" />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalURL} />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <link rel="alternate" type="application/newsml+xml" href="/news-data/newsml.xml" title="LutaML NewsML-G2 feed" />
   <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="shortcut icon" href="/favicon.ico" />
@@ -40,8 +57,9 @@ const { title, description = "Universal data modeller" } = Astro.props;
   </script>
 </head>
 <body class="antialiased">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-2 focus:text-black">Skip to content</a>
   <SiteHeader />
-  <main>
+  <main id="main-content">
     <slot />
   </main>
   <footer class="site-footer">
