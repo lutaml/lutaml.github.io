@@ -1,5 +1,5 @@
 id: lutaml
-name: Lutaml
+name: LutaML
 base: https://www.lutaml.org
 contentDir: src/pages/blog
 outDir: dist/news-data

@@ -3,6 +3,9 @@
   "version": "2.0.0",
   "description": "LutaML - Universal data modeller",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "npm run last-updated && astro dev",
     "last-updated": "node scripts/generate-last-updated.mjs",
