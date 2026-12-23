@@ -117,6 +117,9 @@ LutaML's mission is to provide **universal data modeling** that works with any f
 |---------|-------------|----------|
 | [lutaml](https://github.com/lutaml/lutaml) | Multi-format data modeling (XML, JSON, YAML, TOML, Hash), executable lens laws, incremental projection, and path-addressed editing; formerly published as the `lutaml-model` gem | Core |
 | [lutaml-rs](https://github.com/lutaml/lutaml-rs) | Rust engine: plan executor, parsanol grammar pipeline, native LML pipeline, and Ruby, Python, and WASM bindings | Core |
+| [lutaml-py](https://github.com/lutaml/lutaml-py) | Python bindings for the `lutaml-rs` runtime | Core |
+| [lutaml-ts](https://github.com/lutaml/lutaml-ts) | TypeScript/Node runtime for LML validation and models | Core |
+| [lutaml-lml](https://github.com/lutaml/lutaml-lml) | LutaML language (LML) tooling and compilation | Core |
 | [canon](https://github.com/lutaml/canon) | Semantic comparison and canonicalization for XML, JSON, YAML, and HTML, with a Rust `canon-rs` port | Core |
 | [moxml](https://www.moxml.org) | Cross-language XML processing model with Ruby, Rust, Python, TypeScript, and C runtimes — now an independent project at [moxml.org](https://www.moxml.org) and [github.com/moxml](https://github.com/moxml) | Core |
 | [lutaml-hal](https://github.com/lutaml/lutaml-hal) | HAL API client framework | Core |
@@ -125,6 +128,10 @@ LutaML's mission is to provide **universal data modeling** that works with any f
 | [lutaml-express](https://github.com/lutaml/lutaml-express) | EXPRESS language integration | Extended |
 | [lutaml-uml](https://github.com/lutaml/lutaml-uml) | UML modeling support | Extended |
 | [lutaml-xmi](https://github.com/lutaml/lutaml-xmi) | XMI interchange support | Extended |
+| [lutaml-xsd](https://github.com/lutaml/lutaml-xsd) | XML Schema (XSD) support | Extended |
+| [lutaml-jsonschema](https://github.com/lutaml/lutaml-jsonschema) | JSON Schema generation and validation | Extended |
+| [lutaml-openapi](https://github.com/lutaml/lutaml-openapi) | OpenAPI modelling support | Extended |
+| [lutaml-asyncapi](https://github.com/lutaml/lutaml-asyncapi) | AsyncAPI modelling support | Extended |
 
 ## Use Cases
 
@@ -170,7 +177,7 @@ LutaML is an open source project. All our repositories are available on GitHub u
 Ready to start modeling? Here's how:
 
 1. **Read the Tutorial** — Start with our [Simple Tutorial](/guide/simple-tutorial)
-2. **Explore the Docs** — Check out our [Documentation](/guide/simple-tutorial)
+2. **Explore the Docs** — Check out our [Documentation](/guide/)
 3. **View on GitHub** — Browse the [source code](https://github.com/lutaml)
 4. **Join the Community** — Star our repos and contribute!
 
