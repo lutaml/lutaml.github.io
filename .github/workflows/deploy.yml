@@ -1,8 +1,9 @@
 name: Deploy to GitHub Pages
 
+# Deprecated: build.yml is the canonical build + Pages deploy workflow.
+# Manual dispatch is retained for emergency redeploys only; do not add a
+# push trigger (the two workflows would race to deploy Pages).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,14 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
 
       - uses: actions/configure-pages@v5
         id: pages
 
-      - run: npm install && npm run build
+      - run: npm ci && npm run build && npm test
 
       - run: npm run check:conformance
 
