@@ -114,7 +114,7 @@ export const projects: Project[] = [
     name: 'lutaml-store',
     version: '',
     description: 'Storage and persistence layer for LutaML models, shipped inside the lutaml gem (Lutaml::Store).',
-    github: 'https://github.com/lutaml/lutaml-store',
+    github: 'https://github.com/lutaml/lutaml',
     docs: 'https://lutaml.github.io/lutaml-store/',
     featured: false,
     category: 'Extended',
