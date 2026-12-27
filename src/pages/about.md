@@ -48,6 +48,8 @@ Our color palette draws inspiration from **Ming Dynasty porcelain**:
 - **Gold** (Dark mode accent) — Reveals the treasure within your data models
 - **Three-Colored** (Accents) — Green for extended models, Red for transformed models
 
+The blues behind those choices are primary blue `#1e40af` for the core brand color, light blue `#3b82f6` for interactive elements, and dark blue `#1e3a8a` for emphasis and depth — chosen to keep the identity away from the usual tech-industry tropes, and to connect ancient craftsmanship with modern data modeling.
+
 This historical connection reflects our commitment to standards that stand the test of time.
 
 ## Origin Story

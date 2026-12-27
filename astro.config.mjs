@@ -8,12 +8,14 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
   site: "https://www.lutaml.org",
-  // Short posts folded into digests under the news editorial policy
+  // Posts removed from the index under the news editorial policy
   // (riboseinc/site-guidelines 09-news-editorial-policy.md). Their sources are
   // archived under archive/blog/ — outside the src/pages/blog glob, so they
   // build no page and emit no NewsML item — and every original URL redirects to
-  // the section of the digest that absorbed it. Never a 404.
+  // the page that absorbed it. Never a 404.
   redirects: {
+    // Delisted site notice: the design rationale lives on the About page.
+    "/blog/2026-03-13-unified-design-and-logo": "/about/#the-name--logo",
     // Folded into the December 2026 digest.
     "/blog/2026-12-11-lutaml-model-renamed-to-lutaml":
       "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-lutaml-rename",
