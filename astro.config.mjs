@@ -8,6 +8,33 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
   site: "https://www.lutaml.org",
+  // Short posts folded into digests under the news editorial policy
+  // (riboseinc/site-guidelines 09-news-editorial-policy.md). Their sources are
+  // archived under archive/blog/ — outside the src/pages/blog glob, so they
+  // build no page and emit no NewsML item — and every original URL redirects to
+  // the section of the digest that absorbed it. Never a 404.
+  redirects: {
+    // Folded into the December 2026 digest.
+    "/blog/2026-12-11-lutaml-model-renamed-to-lutaml":
+      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-lutaml-rename",
+    "/blog/2026-12-18-lutaml-0-12-sota-editing-laws":
+      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#executable-lens-laws",
+    "/blog/2026-12-18-sota-2027-roadmap":
+      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-sota-2027-candidates",
+    "/blog/2026-12-19-canon-rs-canonicalization-equivalence-rust":
+      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#canon-rs-the-equivalence-oracle-in-rust",
+    "/blog/2026-12-19-lutaml-0-12-19-complement-native-lane":
+      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-first-class-complement",
+    // Folded into the LXR packages guide.
+    "/blog/2026-04-08-lxr-packages-basics":
+      "/blog/2026-04-08-lxr-packages/#what-an-lxr-package-is",
+    "/blog/2026-04-08-lxr-packages-advanced":
+      "/blog/2026-04-08-lxr-packages/#entrypoints-and-dependency-resolution",
+    "/blog/2026-04-08-spa-generation":
+      "/blog/2026-04-08-lxr-packages/#generating-spa-documentation",
+    "/blog/2026-04-08-lxr-package-spa-generation":
+      "/blog/2026-04-08-lxr-packages/#building-a-package",
+  },
   markdown: {
     shikiConfig: {
       themes: {

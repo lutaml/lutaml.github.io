@@ -93,3 +93,105 @@ describe("NewsML-G2 spoke emission", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// Folded posts (riboseinc/site-guidelines 09-news-editorial-policy.md).
+//
+// A post folded into a digest is archived, never deleted, and its URL must
+// still resolve — to the section of the digest that absorbed it, never a 404.
+// The redirect map is read straight from astro.config.mjs so this test cannot
+// drift from the config it asserts.
+// ---------------------------------------------------------------------------
+
+const ARCHIVE_DIR = "archive/blog";
+const { default: siteConfig } = await import("../astro.config.mjs");
+const REDIRECTS = Object.entries(siteConfig.redirects ?? {});
+
+function escapeRe(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function pageFile(routePath) {
+  return join("dist", routePath.replace(/^\/+/, ""), "index.html");
+}
+
+function archivedPosts() {
+  if (!existsSync(ARCHIVE_DIR)) return [];
+  return readdirSync(ARCHIVE_DIR)
+    .filter((name) => DATED_POST_RE.test(name))
+    .sort()
+    .map((name) => {
+      const [, date, slug] = name.match(DATED_POST_RE);
+      return { name, id: `${date}-${slug}` };
+    });
+}
+
+describe("folded post redirects", () => {
+  it("every redirected URL resolves to a live anchor of its digest", () => {
+    assert.ok(REDIRECTS.length > 0, "no redirects configured in astro.config.mjs");
+
+    for (const [from, to] of REDIRECTS) {
+      // 1. The folded URL still serves a page (a static build has no Location
+      //    header, so the stub IS the redirect).
+      const stubFile = pageFile(from);
+      assert.ok(existsSync(stubFile), `no built redirect stub for ${from}`);
+      const stub = readFileSync(stubFile, "utf8");
+
+      // 2. The stub's meta refresh carries the full destination, fragment
+      //    included, so the reader lands on the section, not the page top.
+      assert.match(
+        stub,
+        new RegExp(`http-equiv="refresh" content="0;url=${escapeRe(to)}"`),
+        `${from} does not refresh to ${to}`,
+      );
+      assert.match(stub, /name="robots" content="noindex"/, `${from} stub is not noindex`);
+
+      // 3. The destination fragment must exist, or the redirect is a silent
+      //    jump to the top of the page.
+      const [destRoute, fragment] = to.split("#");
+      assert.ok(fragment, `redirect ${from} -> ${to} has no fragment`);
+      const destFile = pageFile(destRoute);
+      assert.ok(existsSync(destFile), `no built page for redirect target ${destRoute}`);
+      const destHtml = readFileSync(destFile, "utf8");
+      assert.ok(
+        destHtml.includes(`id="${fragment}"`),
+        `${destRoute} has no anchor #${fragment} (redirect from ${from})`,
+      );
+    }
+  });
+
+  it("every archived post is redirected, built nowhere, and absent from the feed", () => {
+    const archived = archivedPosts();
+    assert.ok(archived.length > 0, `expected archived posts in ${ARCHIVE_DIR}`);
+
+    const feedXml = readFileSync(join(OUT_DIR, "newsml.xml"), "utf8");
+    const redirectSources = new Set(REDIRECTS.map(([from]) => from));
+
+    for (const post of archived) {
+      const route = `/blog/${post.id}`;
+
+      // An archived source lives outside src/pages/blog, so its route must
+      // carry only the redirect stub — no article body, no pagefind body, no
+      // NewsML article package, no NewsItem.
+      const page = pageFile(route);
+      assert.ok(existsSync(page), `archived ${route} serves nothing at all`);
+      const html = readFileSync(page, "utf8");
+      assert.ok(html.includes("Redirecting to"), `archived ${route} is not a redirect`);
+      assert.ok(
+        !html.includes("data-pagefind-body"),
+        `archived ${route} still renders an article body`,
+      );
+      assert.ok(
+        !existsSync(join(OUT_DIR, "articles", post.id)),
+        `archived ${route} still emits a NewsML article package`,
+      );
+      assert.ok(
+        !feedXml.includes(`${BASE_URL}${route}/`),
+        `archived ${route} still appears in newsml.xml`,
+      );
+
+      // And each one must still be reachable through a redirect.
+      assert.ok(redirectSources.has(route), `archived ${route} has no redirect`);
+    }
+  });
+});
