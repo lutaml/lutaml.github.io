@@ -1,13 +1,13 @@
 ---
 layout: ../../layouts/BlogPost.astro
-title: Expressir 2.2 - Faster EXPRESS Parsing with Parsanol
+title: "Expressir 2.2: faster EXPRESS parsing with Parsanol"
 description: Expressir now uses Parsanol, a Rust-based parser, for significantly faster EXPRESS schema parsing. Parse large schemas in seconds instead of minutes.
 authors:
   - Ribose
 date: 2026-03-17
 ---
 
-# Expressir 2.2 - Faster EXPRESS Parsing with Parsanol
+# Expressir 2.2: faster EXPRESS parsing with Parsanol
 
 
 The latest release of Expressir ("EXPRESS in Ruby") includes a major performance
@@ -22,12 +22,13 @@ Expressir is a Ruby library for parsing and working with EXPRESS data modeling l
 (ISO 10303-11:2007). EXPRESS is the standard language used to define data models for
 product data representation and exchange in industrial automation and manufacturing.
 
-Expressir provides:
-
-- **Full EXPRESS parser** - Parses complete EXPRESS schemas with all constructs
-- **Remark preservation** - Fully preserves comments in their original positions
-- **Pretty printing** - Formats EXPRESS code with configurable options
-- **LER packages** - Packages EXPRESS schemas for distribution
+Expressir provides a full EXPRESS parser that reads complete schemas with all constructs,
+preserves remarks in their original positions rather than discarding them, pretty-prints
+EXPRESS code with configurable options, and packages EXPRESS schemas for distribution as
+LER packages. Remark preservation matters more than it sounds: an EXPRESS schema in a
+published standard carries explanatory comments that are part of how readers understand
+the model, so a parser that drops them produces a document that is technically correct and
+practically lossy.
 
 ## The Performance Challenge
 
@@ -47,6 +48,20 @@ This was a significant bottleneck for applications that need to parse multiple s
 Parsanol is a parser generator that produces both Ruby and Rust parsers from the
 same grammar definition. The Rust parser can be compiled into a native extension,
 providing **16x faster** raw parsing compared to pure Ruby.
+
+The design that makes this possible is worth stating, because it explains both the
+speedup and why the Ruby fallback exists at all. Parsanol's grammar language and artifact
+format, [PARG](https://www.parsanol.org/parg), compiles a grammar once into a sealed,
+checksummed portable artifact, which is then parsed byte-identically on every runtime —
+Rust, Ruby, Python, TypeScript, and wasm. Expressir does not maintain two grammars and
+hope they agree; it declares its EXPRESS grammar once and gets both a Ruby parser and a
+Rust parser from it.
+
+On the Rust side the engine is a PEG parser library with two properties that account for
+the measured gain. Packrat memoization gives O(n) parsing complexity, so a schema twice as
+long takes twice as long rather than blowing up on backtracking. Arena allocation gives
+zero-copy AST construction, so the parse tree is built into a single arena instead of
+being assembled from individually allocated nodes.
 
 With the current implementation, end-to-end parsing is 1.5x faster due to
 Ruby-side result decoding. Future optimizations to move decoding into Rust
@@ -71,6 +86,11 @@ else
   puts "Using pure Ruby parser"
 end
 ```
+
+Because both parsers come from the same grammar, the fallback is a performance
+decision rather than a compatibility risk: the pure Ruby path reads the same grammar, so
+an environment without the native extension gets the same parse, slower.
+
 
 ## Performance Benchmarks
 
@@ -145,6 +165,10 @@ The native parser shows a 1.5x overall speedup, but there's more to the story:
 The **raw Rust parser is 16x faster**, but the result decoding phase (converting the native output to Ruby objects) runs in Ruby and takes 65+ seconds, which negates most of the speedup.
 
 **Future optimization opportunity**: Implementing the result decoding in Rust (via FFI callbacks or direct Ruby object construction) could unlock the full 10-16x speedup.
+
+That split is the whole story of this release, and the numbers are better read as a budget than as a scoreboard. Making the parse free would have saved at most the 70 seconds the parse actually took; the other 65 seconds of decoding was never within the parser's reach. This is why the headline gain and the delivered gain differ so sharply, and it is why the next optimization target is unambiguous rather than speculative.
+
+The practical consequence for callers is that the native extension is worth having but not worth restructuring an application around. A job that parses one large schema gets a 1.5x improvement; a job that parses the whole SRL library gets the same 1.5x across 23 schemas, because the decode cost scales with the size of the result rather than with the cost of the parse.
 
 ## New Repository Structure
 
@@ -226,5 +250,6 @@ greater speedups as the native integration is optimized.
 
 - [Expressir on GitHub](https://github.com/lutaml/expressir)
 - [Expressir Documentation](https://github.com/lutaml/expressir#readme)
-- [Parsanol on GitHub](https://github.com/lutaml/parsanol)
+- [Parsanol on GitHub](https://github.com/parsanol/parsanol-rs)
+- [PARG — Parsanol's grammar language and artifact format](https://www.parsanol.org/parg)
 - [LutaML Project](https://www.lutaml.org/)

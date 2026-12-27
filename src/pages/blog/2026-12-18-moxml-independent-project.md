@@ -1,13 +1,15 @@
 ---
 layout: ../../layouts/BlogPost.astro
-title: "Moxml Launches as an Independent Project at moxml.org"
+title: "Moxml launches as an independent project at moxml.org"
 description: "The moxml cross-language XML processing model now has its own home at www.moxml.org and its own GitHub organization at github.com/moxml, with runtimes for Ruby, Rust, Python, TypeScript, and C."
 authors:
   - Ribose
 date: 2026-12-18
 ---
 
-# Moxml Launches as an Independent Project at moxml.org
+# Moxml launches as an independent project at moxml.org
+
+This is an announcement. The substantive introduction to the project — what the processing model commits to, how one model covers XML, JSON, TOML, and YAML, and what each runtime guarantees — is [Introducing moxml](https://www.moxml.org/blog/2026-12-18-introducing-moxml/) on the moxml blog.
 
 Moxml, the cross-language XML processing model, is now an independent project. The project has a new home at [www.moxml.org](https://www.moxml.org) and a new GitHub organization at [github.com/moxml](https://github.com/moxml). The move gives moxml its own release train, conformance program, and documentation space while it continues to be used across the LutaML ecosystem.
 
@@ -31,6 +33,7 @@ The RubyGems package name remains `moxml`, and the public processing model APIs 
 
 ## Links
 
+- [Introducing moxml](https://www.moxml.org/blog/2026-12-18-introducing-moxml/)
 - [moxml.org](https://www.moxml.org)
 - [github.com/moxml](https://github.com/moxml)
 - [LutaML](https://www.lutaml.org/)

@@ -2,15 +2,10 @@
 import Base from "../layouts/Base.astro";
 import { premierProjects, extendedProjects, features } from "../data/projects";
 
-// The rename announcement post ships separately (#15). Link straight to it
-// when present; otherwise send readers to the blog index.
-const announcementPosts = import.meta.glob(
-  "./blog/2026-12-11-lutaml-model-renamed-to-lutaml.md",
-);
-const announcementUrl =
-  Object.keys(announcementPosts).length > 0
-    ? "/blog/2026-12-11-lutaml-model-renamed-to-lutaml"
-    : "/blog";
+// The lutaml-model -> lutaml rename is recorded in the December 2026 digest,
+// alongside the 0.12.17-0.12.19 releases it shipped in.
+const renameUrl =
+  "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-lutaml-rename";
 ---
 <Base title="LutaML — Universal Data Modeller">
   <section class="home-hero">
@@ -35,8 +30,8 @@ const announcementUrl =
     </div>
     <p class="home-announcement">
       The <code>lutaml-model</code> gem is now published as <code>lutaml</code>. See the{" "}
-      <a href={announcementUrl}>migration announcement</a> and the{" "}
-      <a href="/blog/2026-12-19-lutaml-0-12-19-complement-native-lane">LutaML 0.12.19 release notes</a>.
+      <a href={renameUrl}>migration announcement</a> and the{" "}
+      <a href="/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027">0.12.18–0.12.19 release digest</a>.
     </p>
   </section>
 
@@ -50,17 +45,10 @@ const announcementUrl =
     </p>
     <div class="projects-grid">
       <div class="project-card featured">
-        <h3>LutaML 0.12.19</h3>
-        <p>The first-class Complement and the native Ruby lane ship with executable lens laws, incremental projection, path editing, and normative LML.</p>
+        <h3>LutaML 0.12.18–0.12.19</h3>
+        <p>Lossless editing lands on the 0.12 line — executable lens laws, incremental projection, path editing, the first-class Complement, and the native Ruby lane — with the rename, canon-rs, and the SOTA 2027 candidates.</p>
         <div class="links">
-          <a href="/blog/2026-12-19-lutaml-0-12-19-complement-native-lane" class="primary">Read the release notes</a>
-        </div>
-      </div>
-      <div class="project-card featured">
-        <h3>LutaML 0.12 editing laws</h3>
-        <p>Executable lens laws, incremental projection, path-addressed editing, and normative LML source generation ship on the 0.12 line.</p>
-        <div class="links">
-          <a href="/blog/2026-12-18-lutaml-0-12-sota-editing-laws" class="primary">Read the 0.12 wave notes</a>
+          <a href="/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027" class="primary">Read the digest</a>
         </div>
       </div>
       <div class="project-card featured">
@@ -71,17 +59,17 @@ const announcementUrl =
         </div>
       </div>
       <div class="project-card featured">
+        <h3>CDATA is text</h3>
+        <p>Content mappings read CDATA sections as text in 0.12.16, and sts-ruby 0.6.21 round-trips the NISO/ISO STS reference documents.</p>
+        <div class="links">
+          <a href="/blog/2026-12-19-cdata-is-text-content-mappings-and-sts-round-trip" class="primary">Read the fix</a>
+        </div>
+      </div>
+      <div class="project-card featured">
         <h3>Moxml goes independent</h3>
         <p>The cross-language XML processing model now lives at moxml.org and the moxml GitHub organization.</p>
         <div class="links">
           <a href="/blog/2026-12-18-moxml-independent-project" class="primary">Read the announcement</a>
-        </div>
-      </div>
-      <div class="project-card featured">
-        <h3>The road to SOTA 2027</h3>
-        <p>First-class complements, cross-runtime live graphs, canonical Rust equivalence, and the remaining milestones on the LutaML roadmap.</p>
-        <div class="links">
-          <a href="/blog/2026-12-18-sota-2027-roadmap" class="primary">Read the roadmap</a>
         </div>
       </div>
     </div>
