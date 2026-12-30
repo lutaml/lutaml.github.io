@@ -24,5 +24,4 @@ representations. These guides cover the LML language and the Ruby runtime.
 ## Reference
 
 - [LutaML specifications](https://www.lutaml.org/docs/) — normative language and contract documents.
-- [Ruby API documentation](https://rubydoc.info/gems/lutaml) — generated API reference.
 - [GitHub](https://github.com/lutaml/lutaml) — source, issues and release notes.
