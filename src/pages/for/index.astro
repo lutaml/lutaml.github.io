@@ -1,0 +1,23 @@
+---
+import CollectionIndex from "../../components/CollectionIndex.astro";
+import { roles } from "../../data/roles";
+---
+<CollectionIndex
+  eyebrow="For teams"
+  title="Start from the role you play."
+  subtitle="The same model layer, described for developers, standards editors, architects and AI engineers. Each page links to the relevant use case, proof and migration path."
+  metaTitle="For teams"
+  metaDescription="LutaML for developers, standards editors, architects and AI engineers."
+  pages={roles}
+  extraSections={[
+    {
+      title: "Browse by problem",
+      body: "The use-case pages go deeper on standards publishing, lossless XML, data contracts, AI contracts and regulated systems.",
+      links: [
+        { label: "All use cases", href: "/use-cases" },
+        { label: "Conformance proof", href: "/conformance" },
+        { label: "Migration hub", href: "/migrate" },
+      ],
+    },
+  ]}
+/>

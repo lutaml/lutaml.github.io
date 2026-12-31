@@ -1,0 +1,61 @@
+---
+import Base from "../layouts/Base.astro";
+import type { LandingPage } from "../data/landing";
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  metaTitle: string;
+  metaDescription: string;
+  pages: LandingPage[];
+  extraSections?: { title: string; body: string; links: { label: string; href: string }[] }[];
+}
+
+const { eyebrow, title, subtitle, metaTitle, metaDescription, pages, extraSections = [] } = Astro.props;
+---
+<Base title={`${metaTitle} — LutaML`} description={metaDescription}>
+  <header class="landing-hero">
+    <div class="landing-hero-inner">
+      <p class="landing-eyebrow">{eyebrow}</p>
+      <h1 class="landing-title">{title}</h1>
+      <p class="landing-subtitle">{subtitle}</p>
+    </div>
+  </header>
+
+  <section class="landing-section">
+    <div class="landing-section-inner">
+      <div class="landing-grid">
+        {pages.map((page) => (
+          <article class="landing-card">
+            <p class="landing-card-eyebrow">{page.eyebrow}</p>
+            <h2>{page.navTitle}</h2>
+            <p>{page.subtitle}</p>
+            <a href={page.path} class="landing-card-link">Read the page →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {extraSections.map((section, index) => (
+    <section class:list={["landing-section", { "landing-section-alt": index % 2 === 0 }]}>
+      <div class="landing-section-inner">
+        <h2 class="landing-section-title">{section.title}</h2>
+        <p class="landing-intro">{section.body}</p>
+        <ul class="link-cards">
+          {section.links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+              >
+                <span>{link.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</Base>

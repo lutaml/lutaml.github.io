@@ -1,0 +1,297 @@
+---
+import Base from "../layouts/Base.astro";
+import CodeTabs from "./CodeTabs.astro";
+import { renderInline } from "../lib/inline";
+import type { LandingPage } from "../data/landing";
+
+interface Props {
+  page: LandingPage;
+}
+
+const { page } = Astro.props;
+const tabsId = `${page.slug}-code-tabs`;
+---
+<Base title={`${page.metaTitle} — LutaML`} description={page.metaDescription}>
+  <header class="landing-hero">
+    <div class="landing-hero-inner">
+      <p class="landing-eyebrow">{page.eyebrow}</p>
+      <h1 class="landing-title">{page.title}</h1>
+      <p class="landing-subtitle">{page.subtitle}</p>
+      {page.actions?.length ? (
+        <div class="landing-actions">
+          {page.actions.map((action, index) => (
+            <a
+              href={action.href}
+              class:list={["btn", index === 0 ? "btn-brand" : "btn-alt"]}
+              {...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+            >
+              {action.label}
+            </a>
+          ))}
+        </div>
+      ) : null}
+      {page.highlights?.length ? (
+        <ul class="hero-chips" aria-label="Highlights">
+          {page.highlights.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  </header>
+
+  {page.sections.map((section, sectionIndex) => (
+    <section
+      class:list={["landing-section", { "landing-section-alt": sectionIndex % 2 === 1 }]}
+      id={section.id}
+    >
+      <div class="landing-section-inner">
+        {section.eyebrow ? <p class="landing-section-eyebrow">{section.eyebrow}</p> : null}
+        <h2 class="landing-section-title">{section.title}</h2>
+        {section.intro ? <p class="landing-intro" set:html={renderInline(section.intro)} /> : null}
+
+        {section.paragraphs?.length ? (
+          <div class="landing-prose">
+            {section.paragraphs.map((paragraph) => (
+              <p set:html={renderInline(paragraph)} />
+            ))}
+          </div>
+        ) : null}
+
+        {section.bullets?.length ? (
+          <ul class="landing-bullets">
+            {section.bullets.map((bullet) => (
+              <li set:html={renderInline(bullet)} />
+            ))}
+          </ul>
+        ) : null}
+
+        {section.blocks?.length ? (
+          <div class="compare-grid">
+            {section.blocks.map((block) => (
+              <div class="compare-block">
+                <p class="compare-block-label">{block.label}</p>
+                <h3>{block.title}</h3>
+                {block.paragraphs?.map((paragraph) => (
+                  <p set:html={renderInline(paragraph)} />
+                ))}
+                {block.bullets?.length ? (
+                  <ul class="landing-bullets">
+                    {block.bullets.map((bullet) => (
+                      <li set:html={renderInline(bullet)} />
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {section.steps?.length ? (
+          <ol class="landing-steps">
+            {section.steps.map((step, index) => (
+              <li class="landing-step">
+                <span class="landing-step-number" aria-hidden="true">{index + 1}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p set:html={renderInline(step.body)} />
+                  {step.links?.length ? (
+                    <ul class="inline-link-list">
+                      {step.links.map((link) => (
+                        <li>
+                          <a
+                            href={link.href}
+                            {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+                          >
+                            {link.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+
+        {section.cards?.length ? (
+          <div class="landing-grid">
+            {section.cards.map((card) => (
+              <article class="landing-card">
+                {card.eyebrow ? <p class="landing-card-eyebrow">{card.eyebrow}</p> : null}
+                <h3>{card.title}</h3>
+                <p set:html={renderInline(card.body)} />
+                {card.href ? (
+                  <a
+                    href={card.href}
+                    class="landing-card-link"
+                    {...(card.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+                  >
+                    {card.hrefLabel ?? "Learn more"} →
+                  </a>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        ) : null}
+
+        {section.code?.length ? (
+          section.tabbedCode ? (
+            <CodeTabs samples={section.code} id={tabsId} label={section.title} />
+          ) : (
+            <div class="code-stack">
+              {section.code.map((sample) => (
+                <div class="code-panel">
+                  <div class="code-panel-head">
+                    <span class="code-label">{sample.label}</span>
+                    <span class="code-lang">{sample.language}</span>
+                  </div>
+                  <pre class="code-block" tabindex="0"><code>{sample.code}</code></pre>
+                </div>
+              ))}
+            </div>
+          )
+        ) : null}
+
+        {section.table ? (
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  {section.table.headers.map((header) => <th scope="col">{header}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {section.table.rows.map((row) => (
+                  <tr>
+                    {row.map((cell) => <td set:html={renderInline(cell)} />)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {section.table.note ? (
+              <p class="note-text" set:html={renderInline(section.table.note)} />
+            ) : null}
+          </div>
+        ) : null}
+
+        {section.callout ? (
+          <aside class="callout">
+            <h3>{section.callout.title}</h3>
+            <p set:html={renderInline(section.callout.body)} />
+            {section.callout.links?.length ? (
+              <ul class="inline-link-list">
+                {section.callout.links.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </aside>
+        ) : null}
+
+        {section.links?.length ? (
+          <ul class="link-cards">
+            {section.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+                >
+                  <span>{link.label}</span>
+                  {link.note ? <small>{link.note}</small> : null}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {section.note ? <p class="note-text" set:html={renderInline(section.note)} /> : null}
+      </div>
+    </section>
+  ))}
+
+  {page.related?.length ? (
+    <section class="landing-section">
+      <div class="landing-section-inner">
+        <h2 class="landing-section-title">Related pages</h2>
+        <ul class="link-cards">
+          {page.related.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ) : null}
+
+  {page.cta ? (
+    <section class="landing-section">
+      <div class="landing-section-inner">
+        <div class="cta-band">
+          <div>
+            <h2>{page.cta.title}</h2>
+            <p set:html={renderInline(page.cta.body)} />
+          </div>
+          <div class="landing-actions">
+            {page.cta.actions.map((action, index) => (
+              <a
+                href={action.href}
+                class:list={["btn", index === 0 ? "btn-brand" : "btn-alt"]}
+                {...(action.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+              >
+                {action.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  ) : null}
+</Base>
+
+<script>
+  // Copy buttons for the non-tabbed code panels rendered by Landing.astro.
+  (() => {
+    document.querySelectorAll(".code-stack .code-panel").forEach((panel) => {
+      const pre = panel.querySelector("pre code");
+      if (!pre) return;
+      const head = panel.querySelector(".code-panel-head");
+      if (!head) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "code-copy";
+      button.textContent = "Copy";
+      button.setAttribute("aria-label", "Copy code");
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent ?? "");
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = pre.textContent ?? "";
+          area.style.position = "absolute";
+          area.style.left = "-9999px";
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand("copy");
+          document.body.removeChild(area);
+        }
+        button.textContent = "Copied";
+        button.classList.add("copied");
+        window.setTimeout(() => {
+          button.textContent = "Copy";
+          button.classList.remove("copied");
+        }, 1800);
+      });
+      head.appendChild(button);
+    });
+  })();
+</script>

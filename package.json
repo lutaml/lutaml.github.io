@@ -12,7 +12,8 @@
     "build": "npm run last-updated && astro build && pagefind --site dist && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
     "check:conformance": "node scripts/site-conformance-check.mjs --ignore-prefix /docs/",
-    "test": "node --test tests/*.test.mjs"
+    "data:refresh": "node scripts/generate-site-data.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

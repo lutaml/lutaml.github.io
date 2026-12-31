@@ -1,14 +1,22 @@
 ---
 import { softwareNavItems } from "../data/projects";
+import { useCaseLinks, audienceLinks, compareLinks, proofLinks } from "../data/site";
 import Search from "./Search.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const isGuide = path === "/guide" || path.startsWith("/guide/");
-const introActive = path === "/guide" || path === "/guide/simple-tutorial";
-const docsActive = isGuide && !introActive;
-const blogActive = path === "/blog" || path.startsWith("/blog/");
-const aboutActive = path === "/about";
+const isActive = (prefix: string) =>
+  path === prefix || path.startsWith(`${prefix}/`);
+const guideActive = isActive("/guide");
+const docsActive = isActive("/docs");
+const blogActive = isActive("/blog");
+const aboutActive = isActive("/about");
+const whyActive = isActive("/why-lutaml");
+const useCasesActive = isActive("/use-cases");
+const audienceActive = isActive("/for");
+const compareActive = isActive("/compare");
+const proofActive =
+  isActive("/conformance") || isActive("/playground") || isActive("/migrate");
 ---
 <header class="site-header">
   <nav class="site-nav" aria-label="Main navigation">
@@ -31,23 +39,109 @@ const aboutActive = path === "/about";
     </button>
 
     <div id="site-menu" class="site-menu">
-      <a href="/guide/simple-tutorial" class:list={["nav-link", { active: introActive }]} aria-current={introActive ? "page" : undefined}>Introduction</a>
+      <a href="/why-lutaml" class:list={["nav-link", { active: whyActive }]} aria-current={whyActive ? "page" : undefined}>Why LutaML</a>
 
-      <div id="software-dropdown" class="nav-dropdown">
+      <div class="nav-dropdown" data-dropdown>
         <button
-          id="software-toggle"
+          type="button"
+          class="nav-dropdown-toggle"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="use-cases-menu"
+          data-dropdown-toggle
+        >
+          Use cases
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id="use-cases-menu" class="nav-dropdown-panel" role="menu" aria-label="Use cases" data-dropdown-panel>
+          {useCaseLinks.map((item) => (
+            <a href={item.href} class:list={["dropdown-item", { active: isActive(item.href) }]} role="menuitem">{item.label}</a>
+          ))}
+          <a href="/use-cases" class="dropdown-item dropdown-item-all" role="menuitem">All use cases</a>
+        </div>
+      </div>
+
+      <div class="nav-dropdown" data-dropdown>
+        <button
+          type="button"
+          class="nav-dropdown-toggle"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="for-menu"
+          data-dropdown-toggle
+        >
+          For teams
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id="for-menu" class="nav-dropdown-panel" role="menu" aria-label="For teams" data-dropdown-panel>
+          {audienceLinks.map((item) => (
+            <a href={item.href} class:list={["dropdown-item", { active: isActive(item.href) }]} role="menuitem">{item.label}</a>
+          ))}
+          <a href="/for" class="dropdown-item dropdown-item-all" role="menuitem">All audiences</a>
+        </div>
+      </div>
+
+      <div class="nav-dropdown" data-dropdown>
+        <button
+          type="button"
+          class="nav-dropdown-toggle"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="compare-menu"
+          data-dropdown-toggle
+        >
+          Compare
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id="compare-menu" class="nav-dropdown-panel" role="menu" aria-label="Compare" data-dropdown-panel>
+          {compareLinks.map((item) => (
+            <a href={item.href} class:list={["dropdown-item", { active: isActive(item.href) }]} role="menuitem">{item.label}</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="nav-dropdown" data-dropdown>
+        <button
+          type="button"
+          class="nav-dropdown-toggle"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="proof-menu"
+          data-dropdown-toggle
+        >
+          Proof
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id="proof-menu" class="nav-dropdown-panel" role="menu" aria-label="Proof" data-dropdown-panel>
+          {proofLinks.map((item) => (
+            <a href={item.href} class:list={["dropdown-item", { active: isActive(item.href) }]} role="menuitem">{item.label}</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="nav-dropdown" data-dropdown>
+        <button
           type="button"
           class="nav-dropdown-toggle"
           aria-haspopup="true"
           aria-expanded="false"
           aria-controls="software-menu"
+          data-dropdown-toggle
         >
           Software
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
-        <div id="software-menu" class="nav-dropdown-panel" role="menu" aria-label="Software">
+        <div id="software-menu" class="nav-dropdown-panel" role="menu" aria-label="Software" data-dropdown-panel>
           {softwareNavItems.map((item) => (
             <a
               href={item.link}
@@ -62,10 +156,29 @@ const aboutActive = path === "/about";
         </div>
       </div>
 
-      <a href="/guide" class:list={["nav-link", { active: docsActive }]} aria-current={docsActive ? "page" : undefined}>Documentation</a>
-      <a href="/docs/" class="nav-link">Specifications</a>
-      <a href="/blog" class:list={["nav-link", { active: blogActive }]} aria-current={blogActive ? "page" : undefined}>Blog</a>
-      <a href="/about" class:list={["nav-link", { active: aboutActive }]} aria-current={aboutActive ? "page" : undefined}>About</a>
+      <div class="nav-dropdown" data-dropdown>
+        <button
+          type="button"
+          class="nav-dropdown-toggle"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="docs-menu"
+          data-dropdown-toggle
+        >
+          Docs
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id="docs-menu" class="nav-dropdown-panel" role="menu" aria-label="Documentation" data-dropdown-panel>
+          <a href="/guide/simple-tutorial" class:list={["dropdown-item", { active: path === "/guide/simple-tutorial" }]} role="menuitem">Introduction</a>
+          <a href="/guide" class:list={["dropdown-item", { active: guideActive }]} role="menuitem">Documentation</a>
+          <a href="/docs/" class:list={["dropdown-item", { active: docsActive }]} role="menuitem">Specifications</a>
+          <a href="/blog" class:list={["dropdown-item", { active: blogActive }]} role="menuitem">Blog</a>
+          <a href="/about" class:list={["dropdown-item", { active: aboutActive }]} role="menuitem">About</a>
+        </div>
+      </div>
+
       <a href="https://github.com/lutaml" class="nav-link" target="_blank" rel="noopener">GitHub</a>
 
       <Search />
@@ -78,9 +191,7 @@ const aboutActive = path === "/about";
   (() => {
     const menuToggle = document.getElementById('menu-toggle');
     const menu = document.getElementById('site-menu');
-    const dropdown = document.getElementById('software-dropdown');
-    const dropdownToggle = document.getElementById('software-toggle');
-    if (!menuToggle || !menu || !dropdown || !dropdownToggle) return;
+    if (!menuToggle || !menu) return;
 
     const closeMenu = () => {
       menu.classList.remove('open');
@@ -100,65 +211,82 @@ const aboutActive = path === "/about";
     // the modal opens so the two overlays do not stack.
     document.getElementById('search-open')?.addEventListener('click', closeMenu);
 
-    const dropdownItems = Array.from(document.querySelectorAll('#software-menu a'));
+    const dropdowns = Array.from(menu.querySelectorAll('[data-dropdown]'));
 
-    const setDropdown = (open) => {
+    const setDropdown = (dropdown, open) => {
       dropdown.classList.toggle('open', open);
-      dropdownToggle.setAttribute('aria-expanded', String(open));
+      dropdown.querySelector('[data-dropdown-toggle]')?.setAttribute('aria-expanded', String(open));
     };
 
-    const focusDropdownItem = (index) => {
-      if (!dropdownItems.length) return;
-      const item = dropdownItems[(index + dropdownItems.length) % dropdownItems.length];
-      item.focus();
+    const closeAllDropdowns = (except) => {
+      dropdowns.forEach((dropdown) => {
+        if (dropdown !== except) setDropdown(dropdown, false);
+      });
     };
 
-    dropdownToggle.addEventListener('click', () => {
-      setDropdown(!dropdown.classList.contains('open'));
-    });
+    dropdowns.forEach((dropdown) => {
+      const toggle = dropdown.querySelector('[data-dropdown-toggle]');
+      const panel = dropdown.querySelector('[data-dropdown-panel]');
+      const items = Array.from(dropdown.querySelectorAll('[data-dropdown-panel] a'));
+      if (!toggle || !panel) return;
 
-    dropdownToggle.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        setDropdown(true);
-        focusDropdownItem(event.key === 'ArrowDown' ? 0 : dropdownItems.length - 1);
-      }
-    });
+      const focusItem = (index) => {
+        if (!items.length) return;
+        items[(index + items.length) % items.length].focus();
+      };
 
-    dropdownItems.forEach((item, index) => {
-      item.addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowDown') {
+      toggle.addEventListener('click', () => {
+        const open = !dropdown.classList.contains('open');
+        closeAllDropdowns(dropdown);
+        setDropdown(dropdown, open);
+      });
+
+      toggle.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault();
-          focusDropdownItem(index + 1);
-        } else if (event.key === 'ArrowUp') {
-          event.preventDefault();
-          focusDropdownItem(index - 1);
-        } else if (event.key === 'Home') {
-          event.preventDefault();
-          focusDropdownItem(0);
-        } else if (event.key === 'End') {
-          event.preventDefault();
-          focusDropdownItem(dropdownItems.length - 1);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          setDropdown(false);
-          dropdownToggle.focus();
+          closeAllDropdowns(dropdown);
+          setDropdown(dropdown, true);
+          focusItem(event.key === 'ArrowDown' ? 0 : items.length - 1);
         }
+      });
+
+      items.forEach((item, index) => {
+        item.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            focusItem(index + 1);
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            focusItem(index - 1);
+          } else if (event.key === 'Home') {
+            event.preventDefault();
+            focusItem(0);
+          } else if (event.key === 'End') {
+            event.preventDefault();
+            focusItem(items.length - 1);
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            setDropdown(dropdown, false);
+            toggle.focus();
+          }
+        });
       });
     });
 
     document.addEventListener('click', (event) => {
-      if (!dropdown.contains(event.target)) setDropdown(false);
+      dropdowns.forEach((dropdown) => {
+        if (!dropdown.contains(event.target)) setDropdown(dropdown, false);
+      });
     });
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
+      const openDropdown = dropdowns.find((dropdown) => dropdown.classList.contains('open'));
       const menuWasOpen = menu.classList.contains('open');
-      const dropdownWasOpen = dropdown.classList.contains('open');
-      setDropdown(false);
+      closeAllDropdowns();
       closeMenu();
-      if (dropdownWasOpen) {
-        dropdownToggle.focus();
+      if (openDropdown) {
+        openDropdown.querySelector('[data-dropdown-toggle]')?.focus();
       } else if (menuWasOpen) {
         menuToggle.focus();
       }

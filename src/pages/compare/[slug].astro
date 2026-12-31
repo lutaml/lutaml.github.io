@@ -1,0 +1,14 @@
+---
+import Landing from "../../components/Landing.astro";
+import { comparisons, comparisonsBySlug } from "../../data/compare";
+
+export function getStaticPaths() {
+  return comparisons.map((page) => ({
+    params: { slug: page.slug },
+    props: { page: comparisonsBySlug[page.slug] },
+  }));
+}
+
+const { page } = Astro.props;
+---
+<Landing page={page} />

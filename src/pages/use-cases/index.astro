@@ -1,0 +1,35 @@
+---
+import CollectionIndex from "../../components/CollectionIndex.astro";
+import { useCases } from "../../data/use-cases";
+
+const pages = useCases;
+---
+<CollectionIndex
+  eyebrow="Use cases"
+  title="Where a lossless executable information model matters."
+  subtitle="Five entry points by problem: standards publishing, lossless XML, data contracts and APIs, AI agent contracts and regulated systems. Each page states the pain, the outcome, the proof links, a code demonstration and the migration path."
+  metaTitle="Use cases"
+  metaDescription="LutaML use cases: standards and documents, lossless XML, data contracts and APIs, AI agent contracts and regulated systems."
+  pages={pages}
+  extraSections={[
+    {
+      title: "Find your role",
+      body: "The role pages give a shorter path for developers, standards editors, architects and AI engineers.",
+      links: [
+        { label: "For developers", href: "/for/developers" },
+        { label: "For standards editors", href: "/for/standards-editors" },
+        { label: "For architects", href: "/for/architects" },
+        { label: "For AI engineers", href: "/for/ai-engineers" },
+      ],
+    },
+    {
+      title: "Compare before you choose",
+      body: "The comparison battlecards state where each alternative wins, where it stops, when to choose LutaML and how to use both together.",
+      links: [
+        { label: "Compare overview", href: "/compare" },
+        { label: "Conformance proof", href: "/conformance" },
+        { label: "Why LutaML", href: "/why-lutaml" },
+      ],
+    },
+  ]}
+/>

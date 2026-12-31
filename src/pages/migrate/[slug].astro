@@ -1,0 +1,14 @@
+---
+import Landing from "../../components/Landing.astro";
+import { migrations, migrationsBySlug } from "../../data/migrations";
+
+export function getStaticPaths() {
+  return migrations.map((page) => ({
+    params: { slug: page.slug },
+    props: { page: migrationsBySlug[page.slug] },
+  }));
+}
+
+const { page } = Astro.props;
+---
+<Landing page={page} />
