@@ -14,7 +14,7 @@ const LINKS = {
   schemaGeneration:
     "https://github.com/lutaml/lutaml/blob/main/docs/_guides/schema-generation.adoc",
   lensLaws:
-    "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
+    "https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml",
   lmlContract:
     "https://github.com/lutaml/lutaml/blob/main/docs/_references/lml-contract.adoc",
   lmlConformance:

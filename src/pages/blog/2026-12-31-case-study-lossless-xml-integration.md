@@ -73,7 +73,7 @@ The Complement holds ordered entries in source document order, namespace uses as
 The guarantee is not a documentation promise. Three mechanisms carry it:
 
 1. **Both XML lanes participate.** The interpretive XML lane threads the complement directly. The leptris compiled lane threads root-level residue into the hydrated root's complement and node-level residue into the node's own complement. Where a nested residue shape cannot be carried, the compiled lane records a named opt-out clause and hands the document to the interpretive lane. The clauses are `complement_unknown_children`, `complement_comments`, `complement_processing_instructions`, `complement_text_residue`, `complement_document_residue`, `complement_namespace_additions`, `complement_nested_residue` and `complement_prefix_spelling`; `PLAN_COMPILE_STATS=1` exposes the histogram, and no residue is dropped silently.
-2. **The lens-laws workflow runs complement stability in CI.** The lens laws workflow runs `bundle exec rake sota:laws`, which includes complement stability alongside GetPut, PutGet, PutPut and edit-aware put. The [workflow](https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml) is public.
+2. **The lens-laws workflow runs complement stability in CI.** The lens laws workflow runs `bundle exec rake lens:laws`, which includes complement stability alongside GetPut, PutGet, PutPut and edit-aware put. The [workflow](https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml) is public.
 3. **Canon equivalence is the acceptance bar.** Round-trip checks compare canonical forms (inclusive C14N 1.1 for XML, RFC 8785 JCS for JSON and deterministic YAML), so an inserted element, a reordered mixed-content child or a changed prefix spelling fails the check.
 
 The implementation landed in [lutaml/lutaml#1704](https://github.com/lutaml/lutaml/pull/1704) and [lutaml/lutaml#1705](https://github.com/lutaml/lutaml/pull/1705), closing [lutaml/lutaml#1690](https://github.com/lutaml/lutaml/issues/1690). A self-contained OSCAL catalog fixture verifies Canon-equivalent round trips through parse, edit and put on the XML and key-value lanes.
@@ -91,7 +91,7 @@ The implementation landed in [lutaml/lutaml#1704](https://github.com/lutaml/luta
 git clone https://github.com/lutaml/lutaml
 cd lutaml
 bundle install
-bundle exec rake sota:laws
+bundle exec rake lens:laws
 
 # Inspect the compiled-lane opt-out histogram on a document
 PLAN_COMPILE_STATS=1 bundle exec rspec
@@ -115,7 +115,7 @@ The Complement reference is [docs/complement.adoc](https://github.com/lutaml/lut
 - [Complement documentation](https://github.com/lutaml/lutaml/blob/main/docs/complement.adoc)
 - [lutaml/lutaml#1704](https://github.com/lutaml/lutaml/pull/1704) and [lutaml/lutaml#1705](https://github.com/lutaml/lutaml/pull/1705)
 - [CDATA is text: content mappings and the NISO/ISO STS round trip](/blog/2026-12-19-cdata-is-text-content-mappings-and-sts-round-trip)
-- [Lens laws workflow](https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml)
+- [Lens laws workflow](https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml)
 - [moxml.org](https://www.moxml.org/) and [Canon](https://github.com/moxml/canon)
 - [Lossless XML use case](/use-cases/lossless-xml)
 - [State of LutaML 2027](/blog/2026-12-31-state-of-lutaml-2027)

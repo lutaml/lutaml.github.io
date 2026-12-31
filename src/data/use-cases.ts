@@ -10,7 +10,7 @@ const LINKS = {
   complement:
     "https://github.com/lutaml/lutaml/blob/main/docs/complement.adoc",
   lensLaws:
-    "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
+    "https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml",
   schemaImport:
     "https://github.com/lutaml/lutaml/blob/main/docs/_guides/schema-import.adoc",
   schemaGeneration:

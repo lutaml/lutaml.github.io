@@ -45,7 +45,7 @@ export const whyLutaml: LandingPage = {
           eyebrow: "Executable",
           title: "Lens laws run in CI",
           body: "GetPut, PutGet, PutPut, edit-aware put and complement stability run across XML adapters and key-value serializers, with Canon as the equivalence oracle.",
-          href: "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
+          href: "https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml",
           hrefLabel: "View the lens laws workflow",
         },
         {
@@ -125,7 +125,7 @@ export const whyLutaml: LandingPage = {
           [
             "Round-trip laws",
             "GetPut, PutGet, PutPut, edit-aware put, complement stability",
-            "Lens laws workflow (`bundle exec rake sota:laws`) and docs/complement.adoc",
+            "Lens laws workflow (`bundle exec rake lens:laws`) and docs/complement.adoc",
           ],
           [
             "Cross-runtime conformance",

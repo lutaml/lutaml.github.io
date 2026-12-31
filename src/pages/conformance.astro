@@ -92,7 +92,7 @@ const gates = [
   {
     name: "LutaML lens laws",
     scope: "GetPut, PutGet, PutPut, edit-aware put and complement stability on every change.",
-    href: "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
+    href: "https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml",
   },
   {
     name: "LutaML LML conformance",
@@ -274,7 +274,7 @@ const platforms = [
       <h2 class="landing-section-title">{lensLaws.length} executable laws</h2>
       <p class="landing-intro">
         The laws run across XML adapters and key-value serializers with Canon as the equivalence oracle.
-        The CI workflow runs <code>bundle exec rake sota:laws</code>.
+        The CI workflow runs <code>bundle exec rake lens:laws</code>.
       </p>
       <div class="data-table-wrap">
         <table class="data-table">
@@ -296,7 +296,7 @@ const platforms = [
       </div>
       <ul class="link-cards">
         <li>
-          <a href="https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml" target="_blank" rel="noopener">
+          <a href="https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml" target="_blank" rel="noopener">
             <span>Lens laws CI workflow</span>
           </a>
         </li>

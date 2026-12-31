@@ -161,7 +161,7 @@ console.log(loaded.checksum);  // canonical SHA-256 of the document
 // output is refused by name rather than coerced through floating point.`;
 
 export const conformanceCommands = `# Lens laws (GetPut, PutGet, PutPut, edit-aware put, complement stability)
-bundle exec rake sota:laws
+bundle exec rake lens:laws
 
 # Rust conformance and the Rust-native lens-laws oracle (with canon-rs)
 cargo test --locked --all-targets
