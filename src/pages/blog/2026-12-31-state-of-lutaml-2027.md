@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/BlogPost.astro
 title: "State of LutaML 2027"
-description: "The 2027 report on LutaML: category map, SOTA rubric, formal specification status, parity scorecard, benchmark methodology, adoption, remaining gaps and an outreach checklist."
+description: "The 2027 report on LutaML: the 2026 review, category map, capability rubric, formal specification status, parity scorecard, benchmark methodology, adoption, boundaries and the 2027 programme."
 authors:
   - Ribose
 date: 2026-12-31
@@ -9,11 +9,11 @@ date: 2026-12-31
 
 # State of LutaML 2027
 
-LutaML enters 2027 as a lossless executable information model with published specifications, an enforced lens-laws suite, a shared conformance corpus and a working stack across Ruby, Rust, Python and TypeScript. This report states what the category is, how it is defined, what is formally specified, what the parity inventory actually says, how the benchmarks are produced, where the work is used and what remains open.
+As 2026 closes and 2027 begins, the LutaML team thanks everyone who used the library and its runtimes, ran the conformance suites, tested releases, reported issues and contributed changes during the year, and wishes the community a happy New Year. The year turned LutaML into a lossless executable information model: the library renamed from `lutaml-model` to `lutaml`, the 0.12 line landed executable lens laws, a first-class Complement, incremental projection, path editing and a native Ruby lane, the equivalence oracle shipped in Rust as `canon-rs`, and the shared conformance corpus grew across Ruby, Rust, Python and TypeScript. This report records what shipped in 2026, the state of the specifications, parity and benchmarks, the boundaries that remain, and the 2027 programme.
 
 Every numeric claim below links to its source. The live versions and generated dataset counts are published at [lutaml.org/conformance](/conformance) and as JSON at [/data/conformance.json](/data/conformance.json) and [/data/releases.json](/data/releases.json); those files are regenerated from upstream sources with `npm run data:refresh`. This report is dated 2026-12-31 and reflects the published state on that date.
 
-## The category map
+## What LutaML is: the category map
 
 LutaML is best understood by the layer it occupies. Existing tool categories answer narrower questions:
 
@@ -27,13 +27,21 @@ LutaML is best understood by the layer it occupies. Existing tool categories ans
 
 The comparisons are stated in full on the [compare pages](/compare): [LinkML](/compare/linkml), [XSD generators](/compare/xsd-generators), [Pydantic and msgspec](/compare/pydantic), [OpenAPI, TypeSpec and Smithy](/compare/openapi-typespec-smithy), [ODCS and MCP](/compare/odcs-mcp) and [NIST Metaschema](/compare/metaschema). The wider category argument is on [Why LutaML](/why-lutaml).
 
-## The SOTA rubric
+## The year 2026 in review
+
+### The 0.12 line: lossless editing, the Complement and the native Ruby lane
+
+In 2026 the library published as `lutaml-model` became **`lutaml`** on [RubyGems](https://rubygems.org/gems/lutaml), and the repository became [lutaml/lutaml](https://github.com/lutaml/lutaml), with `lutaml-model` retired at 0.8.219 and a 0.9.x compatibility shim depending on `lutaml ~> 0.12`. Releases 0.12.17 and 0.12.18 shipped the four editing guarantees: a property-based lens-laws suite, incremental projection through delta put, path-addressed views and patches, and LML as a normative source for generated models. Release 0.12.19 added the first-class `Lutaml::Model::Complement`, which preserves comments, processing instructions, namespace declarations, prefix spellings, unknown children and text residue through parse, edit and put, and wired the Ruby gem to the Rust plan executor through `Lutaml::Native`. `canon-rs` published the equivalence oracle as a Rust crate, and four grammar-lens extensions closed the current programme: grammar-constrained generation ([lutaml/lutaml#1699](https://github.com/lutaml/lutaml/issues/1699)), grammar-declared security bounds ([lutaml/lutaml#1700](https://github.com/lutaml/lutaml/issues/1700)), a declarative document registry ([lutaml/lutaml#1701](https://github.com/lutaml/lutaml/issues/1701)) and live models on the incremental tier ([lutaml/lutaml#1702](https://github.com/lutaml/lutaml/issues/1702)).
+
+The [December 2026 digest](/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane) records that wave section by section, including the lutaml rename, the four editing guarantees, the `canon-rs` port and its documented limits. The generated [/data/releases.json](/data/releases.json) records the published versions at the 2026-12-31 refresh: `lutaml` 0.12.74 on RubyGems, `lutaml-rs` 0.1.9 on crates.io, `lutaml` 0.1.4 on PyPI, `lutaml` 0.1.2 on npm, `canon` 0.3.154, `canon-rs` 0.1.11, `leptris` 1.10.32.0 and `leptris-rs` 1.10.36.
+
+### The capability rubric
 
 The 2027 rubric has ten properties. Each is stated with its evidence link; a property counts as shipped here only when the implementation, the documentation and a test or CI gate are all public.
 
 | Rubric property | Status | Evidence |
 |---|---|---|
-| Executable lens laws | Shipped | GetPut, PutGet, PutPut, edit-aware put and complement stability run in the [SOTA lens laws workflow](https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml) via `bundle exec rake sota:laws`. |
+| Executable lens laws | Shipped | GetPut, PutGet, PutPut, edit-aware put and complement stability run in the [lens laws workflow](https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml) via `bundle exec rake sota:laws`. |
 | First-class Complement | Shipped | `Lutaml::Model::Complement` preserves comments, processing instructions, namespaces, prefix spellings, unknown children and text residue; put merges model and residue. [Complement documentation](https://github.com/lutaml/lutaml/blob/main/docs/complement.adoc), [lutaml/lutaml#1704](https://github.com/lutaml/lutaml/pull/1704), [#1705](https://github.com/lutaml/lutaml/pull/1705). |
 | Incremental projection | Shipped for compiled key-value lanes | `delta_put` re-emits mutated subtrees with parity to full emission; unsupported lanes raise `DeltaUnsupportedError` with a named opt-out. [Incremental projection](https://github.com/lutaml/lutaml/blob/main/docs/incremental-projection.adoc). |
 | Path-addressed editing | Shipped | `Lutaml::Path` views, updates and stable diff-to-patch wire format. [Path guide](https://github.com/lutaml/lutaml/blob/main/docs/_guides/lutaml-path.adoc). |
@@ -46,7 +54,7 @@ The 2027 rubric has ten properties. Each is stated with its evidence link; a pro
 
 This is an engineering rubric, not an external certification. Each row names the test or CI gate that can be run locally.
 
-## Formal and specification status
+### Formal and specification status
 
 The specifications live in two places and are public:
 
@@ -58,11 +66,11 @@ The executable corpus that backs these references is generated from the referenc
 - `core-v2`: 5 cases across two JSON profiles (`ruby-native-v1` and `portable-exact-json-v1`) and three target runtimes.
 - `parity-v1`: 10 cases, all refused by design in one profile, mapped to reviewed tracking issues.
 - `preservation-v1`: 17 cases with 4 source expectations.
-- The LML refusal corpus (`r2_refusals.json`): cases covering named refusal reasons such as `invalid_document`, `non_serializable_default`, `reserved_member` and `unsupported_mapping`, alongside accepted controls.
+- The LML refusal corpus (`r2_refusals.json`): 195 cases in total — 125 refusing and 70 accepting — covering named refusal reasons such as `invalid_document`, `non_serializable_default`, `reserved_member` and `unsupported_mapping`.
 
 The generated counts are displayed on the [conformance page](/conformance) and are computed from the upstream index files, not typed by hand.
 
-## Parity scorecard
+### Parity scorecard
 
 The reviewed Ruby/Rust parity inventory ([docs/parity/inventory.yaml](https://github.com/lutaml/lutaml-rs/blob/main/docs/parity/inventory.yaml), summary in [docs/parity/README.adoc](https://github.com/lutaml/lutaml-rs/blob/main/docs/parity/README.adoc)) is the honest measure of cross-runtime parity. It is a reviewed inventory with a promotion policy, not a marketing table. At the last refresh on 2026-12-31 the generated counts were:
 
@@ -77,7 +85,7 @@ The baseline values behind those counts were Ruby `lutaml` v0.12.73 and Rust `lu
 
 The conclusion is deliberately blunt: parity is tracked, not complete. The Rust engine executes the shared plans, the live instance graph, grammar lenses and the canonical oracle on its lanes; many builtin scalar, calendar, timezone and validation edges still have named partial rows. The [conformance page](/conformance) shows the same counts generated live from the YAML so the scorecard cannot drift from its source.
 
-## Benchmark methodology and results
+### Benchmark methodology and results
 
 Performance claims are tied to methodology documents and reproducible commands rather than copied numbers:
 
@@ -87,7 +95,7 @@ Performance claims are tied to methodology documents and reproducible commands r
 
 The clearest end-to-end before/after result published in 2026 is Expressir's Parsanol integration: on the 8,993-line `geometric_model_schema`, parsing dropped from about 38.6 seconds in pure Ruby to about 2.73 seconds with the Rust parser; across the 23-schema STEPmod Resource Library, end-to-end parsing went from 132.47 seconds to 90.87 seconds (1.5x), while raw Rust parsing was 16x faster (70.0 seconds to 4.3 seconds) and Ruby-side result decoding accounted for 65.7 seconds. The [Expressir case study](/blog/2026-12-31-case-study-iso-10303-step) and the original [Expressir 2.2 performance post](/blog/2026-03-17-expressir-parsanol-performance) record the methodology and the remaining budget.
 
-## Adoption
+### Adoption
 
 Adoption is concentrated where documents must survive publication and cross-tool editing:
 
@@ -100,35 +108,36 @@ Adoption is concentrated where documents must survive publication and cross-tool
 
 The live package versions behind these integrations are on the [conformance page](/conformance) and in [/data/releases.json](/data/releases.json).
 
-## Remaining gaps and roadmap
+## The 2027 programme
 
-The report does not treat open work as an afterthought. The known gaps at this date are:
+The programme for 2027 is the open work stated in the rubric and the reviewed parity inventory. A work item is complete when its implementation, its documentation and its test or CI gate are public; a parity row moves only with recorded promotion evidence against pinned revisions, or an explicit Ruby-host-only classification under the inventory's promotion policy. The work is tracked in the repositories: the parity inventory rows, the capability issues #113–#136 and #138–#160 in [lutaml-rs](https://github.com/lutaml/lutaml-rs/issues), and the open issues in [lutaml/lutaml](https://github.com/lutaml/lutaml/issues) and [lutaml/lutaml-rs](https://github.com/lutaml/lutaml-rs/issues).
 
-- **Cross-runtime parity**: 92 partial and 4 missing rows in the reviewed inventory; each maps to a tracking issue. The builtin follow-up cards (`builtin-follow-ups.adoc`) list the scalar and calendar remainders.
-- **TypeScript boundaries**: the package validates LML documents and bundles, generates models and JSON/YAML/XML codecs, but does not compile LML text and does not provide TOML or INI codecs ([runtime surface](https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md)).
-- **Python maturity**: `lutaml` on PyPI is at the 0.1.x line; the pure-LML runtime, portable validation and optional canonical surface are documented, while parity against the Rust engine remains tracked.
-- **Incremental projection**: XML and other non-key-value lanes refuse with `DeltaUnsupportedError`; the compiled key-value lanes are the supported surface.
-- **Integration layers not shipped**: LutaML does not ship an ODCS-native importer/exporter, an MCP server, an HTTP framework or a contract registry. The [ODCS and MCP comparison](/compare/odcs-mcp) and the [OpenAPI comparison](/compare/openapi-typespec-smithy) state the boundary.
-- **XSD conformance**: LutaML imports and generates XSD for the documented feature set but does not publish a W3C XSTS score comparable to dedicated XSD compilers. The [XSD generator comparison](/compare/xsd-generators) is explicit about this.
+- **Cross-runtime parity.** 104 tracked features: 2 passing, 92 partial and 4 missing. The 96 partial and missing rows map to capability issues #113–#136 and #138–#160 in lutaml-rs. Accepted when each row is resolved with recorded promotion evidence or classified ruby-host-only under the reviewed policy.
+- **TypeScript runtime surface.** The package validates LML documents and bundles, generates models and JSON/YAML/XML codecs, but does not compile LML text and does not provide TOML or INI codecs ([runtime surface](https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md)).
+- **Python runtime.** `lutaml` on PyPI is at the 0.1.x line; the pure-LML runtime, portable validation and optional canonical surface are documented, and parity against the Rust engine remains tracked.
+- **Incremental projection beyond key-value lanes.** XML and other non-key-value lanes refuse with `DeltaUnsupportedError`; the compiled key-value lanes are the supported surface, and the remaining lanes are the work item.
+- **Integration layers.** LutaML does not ship an ODCS-native importer/exporter, an MCP server, an HTTP framework or a contract registry. The [ODCS and MCP comparison](/compare/odcs-mcp) and the [OpenAPI comparison](/compare/openapi-typespec-smithy) state the boundary.
+- **XSD conformance.** LutaML imports and generates XSD for the documented feature set but does not publish a W3C XSTS score comparable to dedicated XSD compilers. The [XSD generator comparison](/compare/xsd-generators) is explicit about this.
 
-The roadmap is tracked in the repositories rather than promised here: the parity inventory rows, the capability issues #113–#136 and #138–#160 in lutaml-rs, and the open issues in [lutaml/lutaml](https://github.com/lutaml/lutaml/issues) and [lutaml/lutaml-rs](https://github.com/lutaml/lutaml-rs/issues).
+## Boundaries
 
-## Outreach checklist
+The report states the limits of its own claims in the same place as the evidence:
 
-The following checklist is the 2027 plan for presenting the category and collecting outside review. No external posting has been made on the basis of this report; each item is a step for the maintainers to schedule.
+- **The rubric is engineering evidence, not certification.** A property counts as shipped only when the implementation, the documentation and a test or CI gate are public; each row names the test or gate that can be run locally.
+- **Parity is tracked, not complete.** The reviewed inventory is a measure with a promotion policy, not a marketing table; the Ruby and Rust revisions behind the counts are pinned and the [conformance page](/conformance) regenerates the same numbers from the YAML.
+- **Benchmarks are methodology-bound.** Performance claims are tied to methodology documents and reproducible commands rather than copied numbers; the Expressir result is an integration measurement, not a comparison against other model layers.
+- **The category comparisons are scope statements.** They record what each tool category answers and leaves open, not performance or conformance claims about the compared tools.
 
-- [ ] **NISO STS community**: share the NISO/ISO STS round-trip case study with the [NISO STS committee page](https://www.niso.org/standards-committees/sts) audience and the sts-ruby repository; invite a reference-document round-trip test.
-- [ ] **ISO/TC 184/SC 4 (STEP)**: share the Expressir Parsanol results with the STEPmod community through the [stepmod repository](https://github.com/stepmod) and invite EXPRESS remark-preservation review.
-- [ ] **NIST OSCAL and Metaschema**: share the OSCAL 1.2.1 model set and the Metaschema parser with the [NIST OSCAL](https://pages.nist.gov/OSCAL/) and [Metaschema](https://pages.nist.gov/metaschema/) communities; propose a cross-check against metaschema-java and metaschema-xslt outputs.
-- [ ] **LinkML community**: publish the JSON Schema bridge and invite a comparison review on the [LinkML](https://linkml.io/linkml/) channels; test one public LinkML schema.
-- [ ] **XML conferences**: prepare a talk or paper for [Balisage](https://www.balisage.net/) and [XML Prague](https://www.xmlprague.cz/) on the Complement, lens laws and canonical equivalence.
-- [ ] **Partner channels**: brief Metanorma users on the `lutaml-model` to `lutaml` migration and the lossless round-trip guarantees; share the conformance page and data endpoints with downstream maintainers.
+## Thank you
 
-## Sources and reproduction
+LutaML is an open source project of Ribose, and the 2026 work reflects the people who used the library and its runtimes, ran the conformance suites, tested releases, reported failures and contributed changes. The issue trackers remain the place where the 2027 programme is shaped; reports and proposals are welcome there.
 
+## Where to start and sources
+
+- [Ruby quick start](/guide/ruby-quick-start), [conformance proof](/conformance) and [playground](/playground) — install the library, check the generated proof and try the fixtures.
 - [Conformance proof](/conformance) and [/data/conformance.json](/data/conformance.json) — generated counts and dataset links.
 - [/data/releases.json](/data/releases.json) — current published versions from RubyGems, crates.io, PyPI and npm.
 - [lutaml-testsuite](https://github.com/lutaml/lutaml-testsuite) and [moxml-testsuite](https://github.com/moxml/moxml-testsuite) — shared corpora and manifests.
 - [Runtime and package compatibility matrix](https://github.com/lutaml/lutaml/blob/main/docs/runtime-matrix.adoc) — platforms, support tiers and baseline versions.
-- [December 2026 release digest](/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027) — the 0.12.17–0.12.19 wave and the SOTA 2027 candidates.
+- [December 2026 release digest](/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane) — the 0.12.17–0.12.19 wave and the grammar-lens extensions.
 - Case studies: [Metanorma, Relaton and pubid](/blog/2026-12-31-case-study-metanorma-relaton-pubid), [NISO STS](/blog/2026-12-31-case-study-niso-sts-round-trip), [OSCAL and Metaschema](/blog/2026-12-31-case-study-oscal-metaschema), [ISO 10303 and STEP EXPRESS](/blog/2026-12-31-case-study-iso-10303-step), [lossless XML integration](/blog/2026-12-31-case-study-lossless-xml-integration) and [AI agent contracts](/blog/2026-12-31-case-study-ai-agent-contracts).

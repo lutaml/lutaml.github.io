@@ -18,7 +18,7 @@ const LINKS = {
   shaleComparison:
     "https://github.com/lutaml/lutaml/blob/main/docs/_pages/comparison-with-shale.adoc",
   renameDigest:
-    "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-lutaml-rename",
+    "/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/#the-lutaml-rename",
   migrationIssue: "https://github.com/lutaml/lutaml/issues/1409",
   lmlCrossLanguage:
     "https://github.com/lutaml/lutaml/blob/main/docs/_guides/lml-cross-language.adoc",
