@@ -1,15 +1,15 @@
 ---
 layout: ../../layouts/BlogPost.astro
-title: "LutaML 0.12.18–0.12.19: lossless editing, the native Ruby lane, and the road to SOTA 2027"
-description: "The December 2026 LutaML wave in one place: the lutaml-model to lutaml rename, the 0.12.17–0.12.18 editing laws, the first-class Complement and native Ruby lane in 0.12.19, the canon-rs equivalence oracle, and the SOTA 2027 candidates that follow from them."
+title: "LutaML 0.12.18–0.12.19: lossless editing, the native Ruby lane, and the grammar-lens extensions"
+description: "The December 2026 LutaML wave in one place: the lutaml-model to lutaml rename, the 0.12.17–0.12.18 editing laws, the first-class Complement and native Ruby lane in 0.12.19, the canon-rs equivalence oracle, and the grammar-lens extensions that follow from them."
 authors:
   - Ribose
 date: 2026-12-19
 ---
 
-# LutaML 0.12.18–0.12.19: lossless editing, the native Ruby lane, and the road to SOTA 2027
+# LutaML 0.12.18–0.12.19: lossless editing, the native Ruby lane, and the grammar-lens extensions
 
-The nine days between 2026-12-11 and 2026-12-19 were the densest stretch of the LutaML 0.12 line. In that window the project renamed its core gem, landed the four editing guarantees the SOTA campaign set out to build, made a document's unmodeled residue a first-class value, connected the Ruby gem to a Rust plan executor, published its equivalence oracle as a Rust crate, and closed every open issue in the current program. This post is the single record of that wave.
+The nine days between 2026-12-11 and 2026-12-19 were the densest stretch of the LutaML 0.12 line. In that window the project renamed its core gem, landed the four editing guarantees the 0.12 editing programme set out to build, made a document's unmodeled residue a first-class value, connected the Ruby gem to a Rust plan executor, published its equivalence oracle as a Rust crate, and closed every open issue in the current program. This post is the single record of that wave.
 
 Two of the December stories are technical enough to stand on their own and are kept as feature articles: [CDATA is text](/blog/2026-12-19-cdata-is-text-content-mappings-and-sts-round-trip) explains the content-mapping fix in 0.12.16 and the NISO/ISO STS round trip, and [Inside the LutaML Rust engine](/blog/2026-12-18-lutaml-rust-engine) walks the `lutaml-rs` architecture layer by layer. The moxml independence announcement is also separate. Everything else is here.
 
@@ -27,7 +27,7 @@ The migration is already complete across the Metanorma ecosystem — metanorma, 
 
 A lens is only as trustworthy as the laws it satisfies, so the 0.12 line turned those laws into tests that run across XML adapters and key-value serializers. **GetPut** confirms that parsing a document and serializing the parsed model reproduces an equivalent document. **PutGet** confirms that serializing a model and parsing the result returns the original model. **PutPut** confirms that repeated serialization is idempotent. **Edit-aware put** confirms that programmatic edits survive a round trip. **Complement stability** confirms that unmodeled residue survives an edit-and-put cycle.
 
-The suite runs with Canon as the equivalence oracle over deterministic corpora and generated shapes. The design rule it enforces is that a lane which cannot satisfy a law must say so: it records an explicit `opt_out!` clause and the suite asserts the documented fallback, rather than silently dropping data. The complete suite runs in CI through the `SOTA lens laws` workflow and locally through `rake sota:laws`.
+The suite runs with Canon as the equivalence oracle over deterministic corpora and generated shapes. The design rule it enforces is that a lane which cannot satisfy a law must say so: it records an explicit `opt_out!` clause and the suite asserts the documented fallback, rather than silently dropping data. The complete suite runs in CI through the lens laws workflow and locally through `rake sota:laws`.
 
 ## Incremental projection and path editing
 
@@ -43,7 +43,7 @@ The 0.12 line also carried targeted fixes found during the campaign, including t
 
 ## The first-class Complement
 
-A model never describes every byte of a document. Comments, processing instructions, unknown children, namespace declarations, prefix spellings, and text residue all belong to a document's identity, and editing a modeled value must not discard them. 0.12.19 completes SOTA Rung 1 by making that residue a first-class value, `Lutaml::Model::Complement`.
+A model never describes every byte of a document. Comments, processing instructions, unknown children, namespace declarations, prefix spellings, and text residue all belong to a document's identity, and editing a modeled value must not discard them. 0.12.19 completes the first rung of the editing programme by making that residue a first-class value, `Lutaml::Model::Complement`.
 
 Parse now yields both the model and its complement, and every parsed model carries it as `model.complement`; explicit `from_<format>_with_complement` and `to_<format>_with_complement` methods expose the pair directly. Put is a merge rather than a replacement, so residue survives model edits, programmatic appends, and namespace additions, and unknown children and processing instructions keep their place in ordered output. The XML interpretive lane, the leptris compiled lane, and the key-value lanes all participate, and where a compiled lane cannot thread a nested residue shape it records a named `PLAN_COMPILE_STATS` opt-out clause instead of dropping the data. Self-contained OSCAL catalog and uniword shared-schemas fixtures verify Canon-equivalent round trips through parse, edit, and put. The work landed in [lutaml/lutaml#1704](https://github.com/lutaml/lutaml/pull/1704) and [lutaml/lutaml#1705](https://github.com/lutaml/lutaml/pull/1705), closing [lutaml/lutaml#1690](https://github.com/lutaml/lutaml/issues/1690).
 
@@ -65,11 +65,11 @@ The crate documents its limits. The gem's HTML and String formats, custom match-
 
 > canon-rs now lives in the moxml organization at [moxml/canon-rs](https://github.com/moxml/canon-rs); see [canon joins moxml](https://www.moxml.org/blog/2026-12-25-canon-joins-moxml/) on the moxml blog.
 
-## The SOTA 2027 candidates
+## The grammar-lens extensions
 
 Every issue in the current program has landed: the first-class Complement, the native Ruby lane, pure-LML execution in Rust and Python, the live cross-language instance graph and host views, serialization lane orchestration, the performance ledger and CI budgets, the Rust canonicalization oracle and its consumption, the moxml-rs canonical XML and digest faces, and the portable and LML codec residual fixes.
 
-The four SOTA 2027 candidates that follow from the grammar-defined lens concept — extending it from parsing and serialization into generation, safety, discovery, and live editing — are implemented and closed. [lutaml/lutaml#1699](https://github.com/lutaml/lutaml/issues/1699) makes one sealed grammar declaration constrain generation as well, so output is valid by construction. [lutaml/lutaml#1700](https://github.com/lutaml/lutaml/issues/1700) declares security bounds for input size, tree depth, collection lengths, and recursion, enforced before materialization. [lutaml/lutaml#1701](https://github.com/lutaml/lutaml/issues/1701) adds a declarative document registry that detects and parses documents by declaration and refuses ambiguous matches. [lutaml/lutaml#1702](https://github.com/lutaml/lutaml/issues/1702) puts live models on the incremental tier, with validation errors anchored to real source offsets.
+The four grammar-lens extensions that follow from the grammar-defined lens concept — extending it from parsing and serialization into generation, safety, discovery, and live editing — are implemented and closed. [lutaml/lutaml#1699](https://github.com/lutaml/lutaml/issues/1699) makes one sealed grammar declaration constrain generation as well, so output is valid by construction. [lutaml/lutaml#1700](https://github.com/lutaml/lutaml/issues/1700) declares security bounds for input size, tree depth, collection lengths, and recursion, enforced before materialization. [lutaml/lutaml#1701](https://github.com/lutaml/lutaml/issues/1701) adds a declarative document registry that detects and parses documents by declaration and refuses ambiguous matches. [lutaml/lutaml#1702](https://github.com/lutaml/lutaml/issues/1702) puts live models on the incremental tier, with validation errors anchored to real source offsets.
 
 Every issue above carries its own scope, dependencies, and acceptance criteria. Releases continue on the `lutaml` RubyGems line and the `lutaml-rs` data-plane contracts.
 

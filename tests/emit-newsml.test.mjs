@@ -127,18 +127,21 @@ function archivedPosts() {
 }
 
 describe("folded post redirects", () => {
-  it("every redirected URL resolves to a live anchor of its digest", () => {
+  const archivedRoutes = new Set(archivedPosts().map((post) => `/blog/${post.id}`));
+
+  it("every redirected URL resolves to a live destination (an anchor for folded posts)", () => {
     assert.ok(REDIRECTS.length > 0, "no redirects configured in astro.config.mjs");
 
     for (const [from, to] of REDIRECTS) {
-      // 1. The folded URL still serves a page (a static build has no Location
-      //    header, so the stub IS the redirect).
+      // 1. The redirected URL still serves a page (a static build has no
+      //    Location header, so the stub IS the redirect).
       const stubFile = pageFile(from);
       assert.ok(existsSync(stubFile), `no built redirect stub for ${from}`);
       const stub = readFileSync(stubFile, "utf8");
 
-      // 2. The stub's meta refresh carries the full destination, fragment
-      //    included, so the reader lands on the section, not the page top.
+      // 2. The stub's meta refresh carries the full destination; a folded post
+      //    carries the fragment too, so the reader lands on the section that
+      //    absorbed it rather than the page top.
       assert.match(
         stub,
         new RegExp(`http-equiv="refresh" content="0;url=${escapeRe(to)}"`),
@@ -146,17 +149,20 @@ describe("folded post redirects", () => {
       );
       assert.match(stub, /name="robots" content="noindex"/, `${from} stub is not noindex`);
 
-      // 3. The destination fragment must exist, or the redirect is a silent
-      //    jump to the top of the page.
+      // 3. The destination must exist. A folded post (an archived source) must
+      //    land on a live anchor of the digest that absorbed it; a renamed post
+      //    redirects to its live page and needs no fragment.
       const [destRoute, fragment] = to.split("#");
-      assert.ok(fragment, `redirect ${from} -> ${to} has no fragment`);
       const destFile = pageFile(destRoute);
       assert.ok(existsSync(destFile), `no built page for redirect target ${destRoute}`);
-      const destHtml = readFileSync(destFile, "utf8");
-      assert.ok(
-        destHtml.includes(`id="${fragment}"`),
-        `${destRoute} has no anchor #${fragment} (redirect from ${from})`,
-      );
+      if (fragment || archivedRoutes.has(from)) {
+        assert.ok(fragment, `folded post redirect ${from} -> ${to} has no fragment`);
+        const destHtml = readFileSync(destFile, "utf8");
+        assert.ok(
+          destHtml.includes(`id="${fragment}"`),
+          `${destRoute} has no anchor #${fragment} (redirect from ${from})`,
+        );
+      }
     }
   });
 

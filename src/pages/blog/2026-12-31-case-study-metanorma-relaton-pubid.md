@@ -29,7 +29,7 @@ The Gemfile changes from `lutaml-model` to `lutaml` on the 0.12 line, and the co
 | pubid | [metanorma/pubid](https://github.com/metanorma/pubid) | `spec.add_dependency "lutaml", "~> 0.12.48"` in the [gemspec](https://github.com/metanorma/pubid/blob/main/pubid.gemspec) |
 | metanorma and its plugins | [metanorma/metanorma](https://github.com/metanorma/metanorma), [metanorma-plugin-lutaml](https://github.com/metanorma/metanorma-plugin-lutaml), metanorma-standoc, metanorma-cli | moved to `lutaml ~> 0.12.0` as recorded in the [migration issue](https://github.com/lutaml/lutaml/issues/1409) |
 
-Two migration paths are documented in the [December 2026 digest](/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-lutaml-rename):
+Two migration paths are documented in the [December 2026 digest](/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/#the-lutaml-rename):
 
 1. Change the dependency directly to `gem "lutaml", "~> 0.12"`. Existing `~> 0.8` pins on `lutaml-model` continue to resolve at 0.8.219.
 2. Use the `lutaml-model` 0.9.x compatibility shim, which depends on `lutaml ~> 0.12`, and then drop the shim when convenient.
@@ -74,7 +74,7 @@ The Metanorma, Relaton and pubid projects are also the link between the model la
 ## Links
 
 - [lutaml/lutaml#1409 — master migration issue](https://github.com/lutaml/lutaml/issues/1409)
-- [The lutaml rename section of the December 2026 digest](/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-lutaml-rename)
+- [The lutaml rename section of the December 2026 digest](/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/#the-lutaml-rename)
 - [relaton gemspec](https://github.com/relaton/relaton/blob/main/relaton.gemspec)
 - [pubid gemspec](https://github.com/metanorma/pubid/blob/main/pubid.gemspec)
 - [lutaml on RubyGems](https://rubygems.org/gems/lutaml)

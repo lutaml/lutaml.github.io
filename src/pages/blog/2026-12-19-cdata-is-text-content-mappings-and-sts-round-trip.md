@@ -85,5 +85,5 @@ The two bugs also illustrate why CDATA handling belongs in the model layer rathe
 - [metanorma/sts-ruby#102 — fix: bind namespaced child rules by local name](https://github.com/metanorma/sts-ruby/pull/102)
 - [metanorma/sts-ruby#98](https://github.com/metanorma/sts-ruby/issues/98) · [metanorma/sts-ruby#71](https://github.com/metanorma/sts-ruby/issues/71)
 - [lutaml on RubyGems](https://rubygems.org/gems/lutaml)
-- [LutaML 0.12.18–0.12.19: lossless editing, the native Ruby lane, and the road to SOTA 2027](/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027)
+- [LutaML 0.12.18–0.12.19: lossless editing, the native Ruby lane, and the grammar-lens extensions](/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane)
 - [LutaML Project](https://www.lutaml.org/)

@@ -60,7 +60,7 @@ LutaML deliberately keeps parsing and serialization engines as separate librarie
 
 The shared runtime matrix — Ruby `lutaml` 0.12.x, Rust `lutaml-rs` 0.1.x, Python `lutaml` 0.1.x, TypeScript/Node `lutaml` 0.1.x, and the WASM binding — is published in `docs/runtime-matrix.adoc` in lutaml/lutaml, so parity is a table a reader can check rather than a claim in a post. Capability-level parity across the binding repositories is asserted through shared fixtures in `tests/graph_bindings.rs`, `tests/grammar.rs`, and `tests/registry.rs`, and `docs/parity/inventory.yaml` is the reviewed per-feature join key for Ruby parity.
 
-> The milestones this post originally listed as remaining have landed, including the Ruby gem seam for the native lane, executable model codecs across runtimes, explicit serialization-lane adapters, the `canon-rs` oracle, binding views over the live instance graph, and the performance ledger. The current program status is in [LutaML 0.12.18–0.12.19: lossless editing, the native Ruby lane, and the road to SOTA 2027](/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027).
+> The milestones this post originally listed as remaining have landed, including the Ruby gem seam for the native lane, executable model codecs across runtimes, explicit serialization-lane adapters, the `canon-rs` oracle, binding views over the live instance graph, and the performance ledger. The current program status is in [LutaML 0.12.18–0.12.19: lossless editing, the native Ruby lane, and the grammar-lens extensions](/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane).
 
 ## Links
 

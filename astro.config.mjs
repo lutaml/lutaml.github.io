@@ -18,15 +18,19 @@ export default defineConfig({
     "/blog/2026-03-13-unified-design-and-logo": "/about/#the-name--logo",
     // Folded into the December 2026 digest.
     "/blog/2026-12-11-lutaml-model-renamed-to-lutaml":
-      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-lutaml-rename",
+      "/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/#the-lutaml-rename",
     "/blog/2026-12-18-lutaml-0-12-sota-editing-laws":
-      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#executable-lens-laws",
+      "/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/#executable-lens-laws",
     "/blog/2026-12-18-sota-2027-roadmap":
-      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-sota-2027-candidates",
+      "/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/#the-grammar-lens-extensions",
     "/blog/2026-12-19-canon-rs-canonicalization-equivalence-rust":
-      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#canon-rs-the-equivalence-oracle-in-rust",
+      "/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/#canon-rs-the-equivalence-oracle-in-rust",
     "/blog/2026-12-19-lutaml-0-12-19-complement-native-lane":
-      "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-first-class-complement",
+      "/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/#the-first-class-complement",
+    // The December 2026 digest was retitled and its slug changed; the old URL
+    // redirects to the current page.
+    "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027":
+      "/blog/2026-12-19-lutaml-lossless-editing-and-the-native-ruby-lane/",
     // Folded into the LXR packages guide.
     "/blog/2026-04-08-lxr-packages-basics":
       "/blog/2026-04-08-lxr-packages/#what-an-lxr-package-is",

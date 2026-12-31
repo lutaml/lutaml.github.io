@@ -31,7 +31,7 @@ const heroProof = [
     label: "executable lens laws",
     detail: "GetPut, PutGet, PutPut, edit-aware put and complement stability run in CI.",
     href: "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
-    linkLabel: "sota-laws workflow",
+    linkLabel: "lens laws workflow",
   },
   {
     value: String(suites?.runtimes?.length ?? 4),
@@ -83,7 +83,7 @@ const proofSummary = [
   {
     label: "Lens laws",
     value: "5 laws",
-    detail: "GetPut, PutGet, PutPut, edit-aware put and complement stability, enforced by the sota-laws workflow.",
+    detail: "GetPut, PutGet, PutPut, edit-aware put and complement stability, enforced by the lens laws workflow.",
     href: "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
   },
   {
@@ -293,7 +293,7 @@ const proofSummary = [
       <a class="research-card research-card-lead" href={stateOfLutaMLUrl}>
         <span class="research-tag">Report</span>
         <h3>State of LutaML 2027</h3>
-        <p>Category map, SOTA rubric, formal specification status, parity scorecard, benchmark methodology, adoption and remaining gaps.</p>
+        <p>Category map, capability rubric, formal specification status, parity scorecard, benchmark methodology, adoption, boundaries and the 2027 programme.</p>
         <span class="research-link">Read the report →</span>
       </a>
       {researchLinks.slice(1).map((link) => (
