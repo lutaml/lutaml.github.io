@@ -12,6 +12,22 @@ function readDist(relative) {
   return readFileSync(`dist/${relative}`, "utf8");
 }
 
+function stripElement(html, tag) {
+  let out = html;
+  for (;;) {
+    const lower = out.toLowerCase();
+    const start = lower.indexOf(`<${tag}`);
+    if (start < 0) return out;
+    const openEnd = lower.indexOf(">", start);
+    if (openEnd < 0) return out;
+    const close = lower.indexOf(`</${tag}`, openEnd);
+    if (close < 0) return out;
+    const closeEnd = lower.indexOf(">", close);
+    if (closeEnd < 0) return out;
+    out = `${out.slice(0, start)} ${out.slice(closeEnd + 1)}`;
+  }
+}
+
 function textOf(html) {
   const entities = {
     amp: "&",
@@ -20,9 +36,7 @@ function textOf(html) {
     quot: '"',
     "#39": "'",
   };
-  return html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
+  return stripElement(stripElement(html, "script"), "style")
     .replace(/<[^>]+>/g, " ")
     .replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => entities[name])
     .replace(/\s+/g, " ")
