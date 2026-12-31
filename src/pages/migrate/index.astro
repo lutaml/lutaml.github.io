@@ -1,0 +1,23 @@
+---
+import CollectionIndex from "../../components/CollectionIndex.astro";
+import { migrations } from "../../data/migrations";
+---
+<CollectionIndex
+  eyebrow="Migrate"
+  title="Bring the schema, model or runtime you already have."
+  subtitle="Tested migration guides for XSD, RELAX NG, Metaschema, JSON Schema and OpenAPI, LinkML, Pydantic, legacy lutaml-model users and Shale users. Each guide gives commands or API calls, states the importer's limits and links the source documentation."
+  metaTitle="Migrate"
+  metaDescription="Migration guides to LutaML from XSD, RELAX NG, Metaschema, JSON Schema, OpenAPI, LinkML, Pydantic, lutaml-model and Shale."
+  pages={migrations}
+  extraSections={[
+    {
+      title: "Run the schema audit first",
+      body: "Bring one schema and one representative document. Import the schema, round-trip the document, and compare with Canon before committing to a broader migration.",
+      links: [
+        { label: "Schema audit checklist", href: "/why-lutaml#audit" },
+        { label: "Playground", href: "/playground" },
+        { label: "Conformance proof", href: "/conformance" },
+      ],
+    },
+  ]}
+/>

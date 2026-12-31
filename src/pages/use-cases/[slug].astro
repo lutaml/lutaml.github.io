@@ -1,0 +1,14 @@
+---
+import Landing from "../../components/Landing.astro";
+import { useCases, useCasesBySlug } from "../../data/use-cases";
+
+export function getStaticPaths() {
+  return useCases.map((page) => ({
+    params: { slug: page.slug },
+    props: { page: useCasesBySlug[page.slug] },
+  }));
+}
+
+const { page } = Astro.props;
+---
+<Landing page={page} />

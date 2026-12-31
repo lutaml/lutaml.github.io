@@ -1,0 +1,439 @@
+---
+import Base from "../layouts/Base.astro";
+import CodeTabs from "../components/CodeTabs.astro";
+import releases from "../data/releases.json";
+import conformance from "../data/conformance.json";
+import { conformanceCommands } from "../data/snippets";
+import { renderInline } from "../lib/inline";
+
+const packages = Object.values(releases.packages).sort((a, b) => a.key.localeCompare(b.key));
+const suites = conformance.lutamlTestsuite;
+const moxmlConformance = conformance.moxmlConformance;
+const moxmlIdentity = conformance.moxmlIdentity;
+const lml = conformance.lmlConformance;
+const refusals = conformance.lmlRefusals;
+const parity = conformance.parityInventory;
+
+const lensLaws = [
+  {
+    law: "GetPut",
+    asserts: "Parsing a document and serializing the parsed model reproduces an equivalent document.",
+  },
+  {
+    law: "PutGet",
+    asserts: "Serializing a model and parsing the result returns the original model.",
+  },
+  {
+    law: "PutPut",
+    asserts: "Repeated serialization is idempotent.",
+  },
+  {
+    law: "Edit-aware put",
+    asserts: "Programmatic edits survive a round trip and project onto the emitted document.",
+  },
+  {
+    law: "Complement stability",
+    asserts: "Unmodelled residue survives an edit-and-put cycle.",
+  },
+];
+
+const refusalCatalogue = [
+  {
+    refusal: "DeltaUnsupportedError",
+    when: "Incremental projection is requested on a lane outside the compiled key-value lanes (for example XML).",
+    source: "https://github.com/lutaml/lutaml/blob/main/docs/incremental-projection.adoc",
+    sourceLabel: "Incremental projection opt-outs",
+  },
+  {
+    refusal: "Plan-compile opt-out clauses",
+    when: "A compiled lane cannot thread a nested residue shape; it records a named clause and hands the document to the interpretive lane.",
+    source: "https://github.com/lutaml/lutaml/blob/main/docs/complement.adoc",
+    sourceLabel: "Complement: compiled lane opt-outs",
+  },
+  {
+    refusal: "portable-exact-json-v1 / ruby-native-v1",
+    when: "Rust and TypeScript JSON codecs refuse ruby-native-v1 numbers and other inexact encodings instead of coercing them.",
+    source: "https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md",
+    sourceLabel: "lutaml-ts runtime surface",
+  },
+  {
+    refusal: "Strict document and bundle loading",
+    when: "Duplicate JSON keys, unsafe YAML (anchors, aliases, tags), YAML 1.1/1.2 divergent scalars, lone surrogates, excessive depth and non-neutral values are refused with structured codes.",
+    source: "https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md",
+    sourceLabel: "lutaml-ts runtime surface",
+  },
+  {
+    refusal: "LML security bounds",
+    when: "Input bytes, tree depth, node count, collection length and recursion depth are bounded before materialization (CODE_MAX_INPUT_BYTES, CODE_MAX_TREE_DEPTH, CODE_MAX_NODES, CODE_MAX_COLLECTION_LENGTH, CODE_MAX_RECURSION_DEPTH).",
+    source: "https://github.com/lutaml/lutaml-rs/blob/main/src/lml/bounds.rs",
+    sourceLabel: "lutaml-rs src/lml/bounds.rs",
+  },
+  {
+    refusal: "Stale plan IR",
+    when: "Plan IR documents carry a version stamp; stale or mismatched versions are refused rather than interpreted silently.",
+    source: "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027",
+    sourceLabel: "December 2026 digest: LML as a normative source",
+  },
+  {
+    refusal: "Ambiguous registry match",
+    when: "The declarative document registry detects and parses documents by declaration and refuses ambiguous matches.",
+    source: "https://github.com/lutaml/lutaml-rs/blob/main/docs/registry.adoc",
+    sourceLabel: "lutaml-rs docs/registry.adoc",
+  },
+  {
+    refusal: "TypeScript XML refusals",
+    when: "DOCTYPE, elements with more than 255 attributes, malformed XML, unbound prefixes and duplicate attributes are refused by name; so are CDATA containing ]]> and comment text containing --.",
+    source: "https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md",
+    sourceLabel: "lutaml-ts runtime surface",
+  },
+];
+
+const gates = [
+  {
+    name: "LutaML lens laws",
+    scope: "GetPut, PutGet, PutPut, edit-aware put and complement stability on every change.",
+    href: "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
+  },
+  {
+    name: "LutaML LML conformance",
+    scope: "LML conformance corpus replay in lutaml/lutaml.",
+    href: "https://github.com/lutaml/lutaml/actions/workflows/lml-conformance.yml",
+  },
+  {
+    name: "LutaML performance",
+    scope: "Performance ledger and regression budgets.",
+    href: "https://github.com/lutaml/lutaml/actions/workflows/performance.yml",
+  },
+  {
+    name: "LutaML release",
+    scope: "Platform gem builds and publication across ten native platforms plus source and Windows stubs.",
+    href: "https://github.com/lutaml/lutaml/actions/workflows/release.yml",
+  },
+  {
+    name: "lutaml-rs conformance",
+    scope: "Locked native, generated-crate, CLI and binding conformance.",
+    href: "https://github.com/lutaml/lutaml-rs/actions/workflows/conformance.yml",
+  },
+  {
+    name: "lutaml-testsuite conformance",
+    scope: "Shared cross-runtime suite across Ruby, Rust, Python and Node-WASM.",
+    href: "https://github.com/lutaml/lutaml-testsuite/actions/workflows/conformance.yml",
+  },
+  {
+    name: "moxml-testsuite validation",
+    scope: "Conformance dataset drift checks and identity corpus replay.",
+    href: "https://github.com/moxml/moxml-testsuite/actions/workflows/validate.yml",
+  },
+  {
+    name: "moxml-testsuite identity",
+    scope: "Cross-runtime identity corpus across Ruby, Rust, Python and TypeScript.",
+    href: "https://github.com/moxml/moxml-testsuite/actions/workflows/identity.yml",
+  },
+  {
+    name: "This website",
+    scope: "Astro build, NewsML tests and site conformance check (including internal link integrity).",
+    href: "https://github.com/lutaml/lutaml.github.io/actions/workflows/build.yml",
+  },
+];
+
+const platforms = [
+  ["Ruby (lutaml)", ">= 3.0; CI matrix Ruby 3.3, 3.4, 4.0, 4.1; precompiled gems for ten native platforms", "https://github.com/lutaml/lutaml/blob/main/docs/runtime-matrix.adoc"],
+  ["Rust (lutaml-rs)", "MSRV 1.85 for the default native lane; xml and grammar features opt in to newer toolchains", "https://github.com/lutaml/lutaml-rs#msrv-and-feature-lanes"],
+  ["Python (lutaml)", "ABI3 wheels for CPython 3.9+; PyO3/maturin extension over lutaml-rs", "https://github.com/lutaml/lutaml-py"],
+  ["TypeScript (lutaml)", "Node.js 22 or newer; ESM; no Ruby dependency at runtime", "https://github.com/lutaml/lutaml-ts"],
+  ["XML engines", "leptris, yeptris and teptris are pure-C engines exposed through moxml with automatic fallback to standard adapters", "https://github.com/lutaml/lutaml/blob/main/docs/_guides/native-engines.adoc"],
+  ["Windows boundary", "Full suite on Windows UCRT Ruby 3.3-4.0; Ruby 4.1 mswin source/native smoke; native x64-mingw32 extension out of scope", "https://github.com/lutaml/lutaml/blob/main/docs/runtime-matrix.adoc"],
+];
+---
+<Base
+  title="Conformance proof — LutaML"
+  description="Generated conformance data for LutaML: release versions, shared corpus sizes, moxml datasets, the LML refusal corpus, parity inventory counts, CI gates and reproduction commands."
+>
+  <header class="landing-hero">
+    <div class="landing-hero-inner">
+      <p class="landing-eyebrow">Conformance proof</p>
+      <h1 class="landing-title">What is tested, what is tracked, and what is refused.</h1>
+      <p class="landing-subtitle">
+        Every count on this page is rendered from generated JSON refreshed from upstream repositories.
+        Dataset sizes are not pass counts. The parity inventory reports partial and missing rows instead of
+        hiding them.
+      </p>
+      <div class="landing-actions">
+        <a href="/data/conformance.json" class="btn btn-brand">Open conformance.json</a>
+        <a href="/data/releases.json" class="btn btn-alt">Open releases.json</a>
+        <a href="/data/index.json" class="btn btn-alt">All data endpoints</a>
+      </div>
+      <p class="note-text">
+        Last generated: <time datetime={conformance.generatedAt}>{conformance.generatedAt}</time>.
+        Regenerate with <code>npm run data:refresh</code>.
+      </p>
+    </div>
+  </header>
+
+  <section class="landing-section">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">Releases</p>
+      <h2 class="landing-section-title">Current published versions</h2>
+      <p class="landing-intro">
+        Read from RubyGems, crates.io, PyPI and the npm registry by <code>scripts/generate-site-data.mjs</code>.
+        Each row links to the registry proof of the version.
+      </p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              <th scope="col">Ecosystem</th>
+              <th scope="col">Version</th>
+              <th scope="col">Repository</th>
+              <th scope="col">Release proof</th>
+            </tr>
+          </thead>
+          <tbody>
+            {packages.map((pkg) => (
+              <tr>
+                <td><code>{pkg.package}</code></td>
+                <td>{pkg.ecosystem}</td>
+                <td><strong>{pkg.version}</strong></td>
+                <td>
+                  <a href={pkg.repo} target="_blank" rel="noopener">{pkg.key}</a>
+                </td>
+                <td>
+                  <a href={pkg.url} target="_blank" rel="noopener">{pkg.ecosystem} record</a>
+                  {" · "}
+                  <a href={pkg.registryUrl} target="_blank" rel="noopener">JSON</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section landing-section-alt">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">Datasets</p>
+      <h2 class="landing-section-title">Conformance data generated from upstream files</h2>
+      <div class="landing-grid">
+        <article class="landing-card">
+          <p class="landing-card-eyebrow">lutaml-testsuite</p>
+          <h3>{suites?.files ?? 0} corpus files across {suites?.runtimes?.length ?? 0} runtimes</h3>
+          <p set:html={renderInline(`Runtimes: \`${(suites?.runtimes ?? []).join(", ")}\`. Pinned sources: ${(suites?.sources ?? []).map((source) => `${source.repository} (${source.path})`).join("; ")}.`)} />
+          <a href={suites?.repoUrl ?? "https://github.com/lutaml/lutaml-testsuite"} class="landing-card-link" target="_blank" rel="noopener">lutaml-testsuite →</a>
+        </article>
+        <article class="landing-card">
+          <p class="landing-card-eyebrow">moxml conformance dataset</p>
+          <h3>{moxmlConformance?.total ?? 0} rows across {moxmlConformance?.families?.length ?? 0} families</h3>
+          <p>Schema {moxmlConformance?.schema ?? "—"}, exported by {moxmlConformance?.generator ?? "—"}. Dataset rows, not pass counts.</p>
+          <a href={moxmlConformance?.datasetUrl ?? "https://github.com/moxml/moxml-testsuite"} class="landing-card-link" target="_blank" rel="noopener">Open the dataset →</a>
+        </article>
+        <article class="landing-card">
+          <p class="landing-card-eyebrow">moxml identity corpus</p>
+          <h3>{moxmlIdentity?.total ?? 0} rows across {moxmlIdentity?.families?.length ?? 0} families</h3>
+          <p>Schema {moxmlIdentity?.schema ?? "—"}, exported by {moxmlIdentity?.generator ?? "—"}. Shared by Ruby, Rust, Python and TypeScript.</p>
+          <a href={moxmlIdentity?.datasetUrl ?? "https://github.com/moxml/moxml-testsuite"} class="landing-card-link" target="_blank" rel="noopener">Open the dataset →</a>
+        </article>
+        <article class="landing-card">
+          <p class="landing-card-eyebrow">LML conformance package</p>
+          <h3>
+            {(lml?.core?.cases ?? 0) + (lml?.parity?.cases ?? 0) + (lml?.preservation?.cases ?? 0)} indexed cases
+          </h3>
+          <p>
+            core-v2: {lml?.core?.cases ?? 0} cases, {lml?.core?.profiles ?? 0} profiles, {lml?.core?.targetProfiles ?? 0} target profiles.
+            parity-v1: {lml?.parity?.cases ?? 0} cases, {lml?.parity?.refused ?? 0} refused.
+            preservation-v1: {lml?.preservation?.cases ?? 0} cases, {lml?.preservation?.sourceExpectations ?? 0} source expectations.
+          </p>
+          <a href={lml?.core?.indexUrl ?? "https://github.com/lutaml/lutaml-testsuite"} class="landing-card-link" target="_blank" rel="noopener">Open the core index →</a>
+        </article>
+        <article class="landing-card">
+          <p class="landing-card-eyebrow">LML refusal corpus</p>
+          <h3>{refusals?.total ?? 0} cases, {refusals?.refusing ?? 0} refusing</h3>
+          <p>
+            {refusals?.accepting ?? 0} accepted controls. Refusals by reason:
+            {Object.entries(refusals?.byReason ?? {}).map(([reason, count]) => ` ${reason} ${count}`).join(",")}.
+          </p>
+          <a href={refusals?.datasetUrl ?? "https://github.com/lutaml/lutaml-testsuite"} class="landing-card-link" target="_blank" rel="noopener">Open the refusal corpus →</a>
+        </article>
+        <article class="landing-card">
+          <p class="landing-card-eyebrow">Ruby / Rust parity inventory</p>
+          <h3>{parity?.total ?? 0} tracked features</h3>
+          <p>
+            Statuses: {Object.entries(parity?.statuses ?? {}).map(([status, count]) => `${count} ${status}`).join(", ")}.
+            Baseline: Ruby {parity?.baseline?.rubyRelease ?? "—"}, Rust {parity?.baseline?.rustCrateVersion ?? "—"}, refreshed {parity?.baseline?.refreshed ?? "—"}.
+          </p>
+          <a href={parity?.readmeUrl ?? "https://github.com/lutaml/lutaml-rs/blob/main/docs/parity/README.adoc"} class="landing-card-link" target="_blank" rel="noopener">Read the parity inventory →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">Lens laws</p>
+      <h2 class="landing-section-title">{lensLaws.length} executable laws</h2>
+      <p class="landing-intro">
+        The laws run across XML adapters and key-value serializers with Canon as the equivalence oracle.
+        The CI workflow runs <code>bundle exec rake sota:laws</code>.
+      </p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Law</th>
+              <th scope="col">What it asserts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lensLaws.map((item) => (
+              <tr>
+                <td><strong>{item.law}</strong></td>
+                <td>{item.asserts}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="link-cards">
+        <li>
+          <a href="https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml" target="_blank" rel="noopener">
+            <span>Lens laws CI workflow</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/lutaml/lutaml/blob/main/docs/complement.adoc" target="_blank" rel="noopener">
+            <span>Complement documentation</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/moxml/canon" target="_blank" rel="noopener">
+            <span>Canon, the equivalence oracle</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="landing-section landing-section-alt">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">Refusal catalogue</p>
+      <h2 class="landing-section-title">Named refusals, not silent fallbacks</h2>
+      <p class="landing-intro">
+        When a lane or loader cannot honour the contract, it refuses with a name. This table lists the
+        documented refusal mechanisms and links to their sources.
+      </p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Refusal</th>
+              <th scope="col">When it fires</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {refusalCatalogue.map((item) => (
+              <tr>
+                <td><strong>{item.refusal}</strong></td>
+                <td set:html={renderInline(item.when)} />
+                <td>
+                  <a href={item.source} {...(item.source.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+                    {item.sourceLabel}
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">Platforms</p>
+      <h2 class="landing-section-title">Runtime and platform matrix</h2>
+      <p class="landing-intro">
+        Summary of the living runtime matrix. The linked document is authoritative and carries the full
+        platform tiers and support windows.
+      </p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Surface</th>
+              <th scope="col">Support</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {platforms.map(([surface, support, href]) => (
+              <tr>
+                <td><strong>{surface}</strong></td>
+                <td>{support}</td>
+                <td><a href={href} target="_blank" rel="noopener">Documentation</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section landing-section-alt">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">CI and release gates</p>
+      <h2 class="landing-section-title">Where the checks run</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Workflow</th>
+              <th scope="col">Scope</th>
+              <th scope="col">Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gates.map((gate) => (
+              <tr>
+                <td><strong>{gate.name}</strong></td>
+                <td>{gate.scope}</td>
+                <td><a href={gate.href} target="_blank" rel="noopener">Workflow</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">Reproduce</p>
+      <h2 class="landing-section-title">Run the checks in your own environment</h2>
+      <CodeTabs
+        samples={[{ label: "Commands", language: "sh", code: conformanceCommands }]}
+        id="conformance-commands"
+        label="Conformance reproduction commands"
+      />
+      <p class="note-text">
+        Commands are taken from the upstream repositories and workflows. Some suites require their
+        repository's bundle (Ruby) or Rust toolchain; see each repository's README for setup.
+      </p>
+      <ul class="link-cards">
+        <li>
+          <a href="/data/index.json"><span>Machine-readable data index</span></a>
+        </li>
+        <li>
+          <a href="/data/conformance.json"><span>conformance.json</span></a>
+        </li>
+        <li>
+          <a href="/data/releases.json"><span>releases.json</span></a>
+        </li>
+        <li>
+          <a href="/news-data/newsml.xml"><span>NewsML-G2 feed</span></a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</Base>

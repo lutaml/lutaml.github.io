@@ -1,0 +1,412 @@
+---
+import Base from "../layouts/Base.astro";
+import CodeTabs from "../components/CodeTabs.astro";
+import playground from "../data/playground.json";
+import { bookLml, bookRuby } from "../data/snippets";
+
+const files = playground.files;
+const samples = [
+  {
+    id: "shop",
+    label: "Shop model (full LML)",
+    lml: files["shop-lml"].content,
+    outputs: [
+      { id: "canonical", label: "Canonical LML", language: "lml", code: files["shop-canonical-lml"].content },
+      { id: "json", label: "Expected JSON", language: "json", code: files["shop-json"].content },
+      { id: "xml", label: "Expected XML", language: "xml", code: files["shop-xml"].content },
+    ],
+  },
+  {
+    id: "person",
+    label: "Person model (key-value)",
+    lml: files["person-lml"].content,
+    outputs: [
+      { id: "json", label: "Expected JSON", language: "json", code: files["person-json"].content },
+    ],
+  },
+];
+
+const checksums = Object.entries(files).map(([key, file]) => ({
+  key,
+  path: file.path,
+  sha256: file.sha256,
+}));
+
+const localCommands = [
+  {
+    label: "Ruby",
+    language: "sh",
+    code: `gem install lutaml
+
+# Compile an LML file and generate Ruby model source
+lutaml lml generate-ruby shop.lml --namespace Shop::Models -o lib
+
+# Generate JSON Schema and XSD from a model class
+ruby -e 'require "lutaml/model"; require "./lib/shop/models"; puts Lutaml::Model::Schema.to_json(Shop::Models::Item); puts Lutaml::Model::Schema.to_xsd(Shop::Models::Item)'`,
+  },
+  {
+    label: "Python",
+    language: "python",
+    code: `pip install lutaml
+
+import lutaml
+
+LML = open("book.lml").read()
+
+# Compile inline LML into dynamic model classes
+model = lutaml.compile(LML)
+Book = model.Book
+print(Book.attribute_names)
+
+book = Book.from_json('{"title":"Dune","author":"Frank Herbert"}')
+print(book.to_json())`,
+  },
+  {
+    label: "Rust",
+    language: "rust",
+    code: `cargo add lutaml-rs
+
+use lutaml_rs::lml::LmlRuntime;
+
+const LML: &str = r#"
+class Book {
+  attribute title, String
+  attribute author, String
+}
+"#;
+
+let runtime = LmlRuntime::from_lml(LML)?;
+let codec = runtime.codec("Book")?;
+let book = codec.from_json(r#"{"title":"Dune","author":"Frank Herbert"}"#)?;
+println!("{}", codec.to_json(&book)?);`,
+  },
+  {
+    label: "TypeScript",
+    language: "sh",
+    code: `npm install lutaml
+
+# Validate a bundle and generate typed models, JSON/YAML/XML codecs and
+# a checksummed manifest
+npx lutaml generate bundle.json --out src/generated
+npx lutaml verify artifacts src/generated --expected-sha256 <digest>`,
+  },
+  {
+    label: "JSON Schema and XSD",
+    language: "ruby",
+    code: `require "lutaml/model"
+
+# Generate JSON Schema and XSD from a LutaML model
+File.write("item.schema.json", Lutaml::Model::Schema.to_json(Shop::Models::Item))
+File.write("item.xsd", Lutaml::Model::Schema.to_xsd(Shop::Models::Item))
+
+# Import an existing XSD instead
+Lutaml::Model::Schema.from_xml(File.read("item.xsd"), options: { load_classes: true })`,
+  },
+];
+---
+<Base
+  title="Playground — LutaML"
+  description="Inspect checksum-verified LML fixtures from lutaml-testsuite, copy or download them, and run the same model locally in Ruby, Python, Rust, TypeScript, JSON Schema and XSD."
+>
+  <header class="landing-hero">
+    <div class="landing-hero-inner">
+      <p class="landing-eyebrow">Playground</p>
+      <h1 class="landing-title">Inspect a verified LML model and run it locally.</h1>
+      <p class="landing-subtitle">
+        The fixtures on this page are real corpus files from lutaml-testsuite, checksum-verified against
+        its manifest. Edit, copy or download them, then run the same model with the published Ruby, Python,
+        Rust and TypeScript runtimes.
+      </p>
+      <div class="landing-actions">
+        <a href="/data/playground.json" class="btn btn-alt">Open playground.json</a>
+        <a href="https://github.com/lutaml/lutaml-testsuite" class="btn btn-alt" target="_blank" rel="noopener">lutaml-testsuite</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="landing-section">
+    <div class="landing-section-inner">
+      <aside class="callout playground-honesty">
+        <h2>What this page does and does not do</h2>
+        <p>
+          This is a static site. The playground displays checksum-verified fixtures and lets you edit,
+          copy and download them in the browser; it does not compile LML or run a model in the browser.
+          No server-side execution endpoint is deployed and your input is never sent anywhere. A WASM
+          binding exists in the lutaml-rs repository; bundling it into this static playground is not
+          part of the current site build.
+        </p>
+        <p>
+          The documented server fallback interface is: accept LML text, compile it with the published
+          runtime, return generated Ruby/Rust/Python/TypeScript, JSON Schema and XSD text plus a
+          round-trip comparison. Any self-hosted service implementing that interface can sit behind the
+          same form.
+        </p>
+      </aside>
+
+      <div class="playground-controls">
+        <span class="playground-controls-label">Load fixture:</span>
+        {samples.map((sample, index) => (
+          <button
+            type="button"
+            class="playground-sample"
+            data-playground-sample={sample.id}
+            aria-pressed={index === 0 ? "true" : "false"}
+          >
+            {sample.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="playground-grid">
+        <div class="playground-pane">
+          <div class="playground-pane-head">
+            <label for="playground-input">LML source (editable)</label>
+            <div class="playground-pane-actions">
+              <button type="button" class="code-copy" id="playground-copy-input">Copy</button>
+              <button type="button" class="code-copy" id="playground-download-input">Download .lml</button>
+            </div>
+          </div>
+          <textarea id="playground-input" class="playground-editor" spellcheck="false" aria-describedby="playground-hint">{samples[0].lml}</textarea>
+          <p class="note-text" id="playground-hint">
+            Edits stay in your browser only. The expected outputs on the right describe the loaded corpus
+            fixture, not your edited text.
+          </p>
+        </div>
+
+        <div class="playground-pane">
+          <div class="playground-pane-head">
+            <div class="code-tablist" role="tablist" aria-label="Expected outputs">
+              {samples[0].outputs.map((output, index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="code-tab"
+                  id={`playground-output-tab-${index}`}
+                  aria-controls="playground-output-panel"
+                  aria-selected={index === 0 ? "true" : "false"}
+                  tabindex={index === 0 ? 0 : -1}
+                  data-playground-output-tab={output.id}
+                >
+                  {output.label}
+                </button>
+              ))}
+            </div>
+            <div class="playground-pane-actions">
+              <button type="button" class="code-copy" id="playground-copy-output">Copy</button>
+              <button type="button" class="code-copy" id="playground-download-output">Download</button>
+            </div>
+          </div>
+          <div id="playground-output-panel" role="tabpanel" aria-labelledby="playground-output-tab-0" class="playground-output">
+            <pre class="code-block" tabindex="0"><code id="playground-output">{samples[0].outputs[0].code}</code></pre>
+          </div>
+          <p class="note-text">
+            Source: <a href={playground.source.manifestUrl} target="_blank" rel="noopener">lutaml-testsuite manifest.json</a>.
+            Each fixture below was checked against its manifest SHA-256 during data generation.
+          </p>
+        </div>
+      </div>
+
+      <details class="playground-checksums">
+        <summary>Fixture checksums (verified against manifest.json)</summary>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Fixture</th>
+                <th scope="col">Path</th>
+                <th scope="col">SHA-256</th>
+              </tr>
+            </thead>
+            <tbody>
+              {checksums.map((item) => (
+                <tr>
+                  <td><code>{item.key}</code></td>
+                  <td><code>{item.path}</code></td>
+                  <td><code class="checksum">{item.sha256}</code></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="landing-section landing-section-alt">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">Run locally</p>
+      <h2 class="landing-section-title">Run the same model with the published runtimes</h2>
+      <p class="landing-intro">
+        The commands below mirror the runtime repositories and the LML cross-language guide. The
+        TypeScript runtime validates LML bundles and generates codecs; it does not compile LML text. The
+        Python runtime compiles inline LML with <code>lutaml.compile</code> and loads files with
+        <code>lutaml.load</code>.
+      </p>
+      <CodeTabs samples={localCommands} id="playground-local" label="Local runtime commands" />
+      <p class="note-text">
+        For the complete API surface, read the
+        <a href="https://github.com/lutaml/lutaml/blob/main/docs/_guides/lml-cross-language.adoc" target="_blank" rel="noopener">LML cross-language guide</a>,
+        the <a href="https://github.com/lutaml/lutaml-py#readme" target="_blank" rel="noopener">lutaml-py README</a> and the
+        <a href="https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md" target="_blank" rel="noopener">lutaml-ts runtime surface</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <div class="landing-section-inner">
+      <p class="landing-section-eyebrow">Simple example</p>
+      <h2 class="landing-section-title">A minimal Book model in LML and Ruby</h2>
+      <CodeTabs
+        samples={[
+          { label: "LML", language: "lml", code: bookLml },
+          { label: "Ruby", language: "ruby", code: bookRuby },
+        ]}
+        id="playground-book"
+        label="Book model"
+      />
+    </div>
+  </section>
+</Base>
+
+<script is:inline type="application/json" id="playground-data" set:html={JSON.stringify(samples)} />
+<script>
+  (() => {
+    const dataEl = document.getElementById("playground-data");
+    const input = document.getElementById("playground-input");
+    const output = document.getElementById("playground-output");
+    const outputPanel = document.getElementById("playground-output-panel");
+    if (!dataEl || !input || !output || !outputPanel) return;
+
+    const samples = JSON.parse(dataEl.textContent || "[]");
+    const sampleButtons = Array.from(document.querySelectorAll("[data-playground-sample]"));
+    const outputTabs = () => Array.from(document.querySelectorAll("[data-playground-output-tab]"));
+    const tablist = outputPanel.parentElement?.querySelector('[role="tablist"]');
+
+    let currentSample = samples[0];
+    let currentOutput = currentSample?.outputs?.[0];
+
+    const copyText = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "absolute";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+      }
+    };
+
+    const download = (filename, text) => {
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    };
+
+    const extensionFor = (language) => {
+      switch (language) {
+        case "json":
+          return "json";
+        case "xml":
+          return "xml";
+        case "lml":
+          return "lml";
+        default:
+          return "txt";
+      }
+    };
+
+    const renderOutputTabs = () => {
+      if (!tablist) return;
+      tablist.innerHTML = "";
+      currentSample.outputs.forEach((item, index) => {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.role = "tab";
+        tab.className = "code-tab";
+        tab.id = `playground-output-tab-${index}`;
+        tab.setAttribute("aria-controls", "playground-output-panel");
+        tab.setAttribute("aria-selected", "false");
+        tab.tabIndex = -1;
+        tab.dataset.playgroundOutputTab = item.id;
+        tab.textContent = item.label;
+        tab.addEventListener("click", () => selectOutput(item.id));
+        tablist.appendChild(tab);
+      });
+    };
+
+    const selectOutput = (outputId) => {
+      const found = currentSample.outputs.find((item) => item.id === outputId) ?? currentSample.outputs[0];
+      currentOutput = found;
+      output.textContent = found.code;
+      outputTabs().forEach((tab) => {
+        const active = tab.dataset.playgroundOutputTab === found.id;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+      });
+      outputPanel.setAttribute("aria-labelledby", `playground-output-tab-${currentSample.outputs.indexOf(found)}`);
+    };
+
+    const selectSample = (sampleId) => {
+      const found = samples.find((sample) => sample.id === sampleId) ?? samples[0];
+      currentSample = found;
+      input.value = found.lml;
+      sampleButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.playgroundSample === found.id));
+      });
+      renderOutputTabs();
+      selectOutput(found.outputs[0].id);
+    };
+
+    sampleButtons.forEach((button) => {
+      button.addEventListener("click", () => selectSample(button.dataset.playgroundSample));
+    });
+
+    outputTabs().forEach((tab) => {
+      tab.addEventListener("click", () => selectOutput(tab.dataset.playgroundOutputTab));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        const tabs = outputTabs();
+        const index = tabs.indexOf(tab);
+        const next = tabs[(index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+        next?.focus();
+        next?.click();
+      });
+    });
+
+    const flash = (button) => {
+      const original = button.textContent;
+      button.textContent = "Copied";
+      button.classList.add("copied");
+      window.setTimeout(() => {
+        button.textContent = original;
+        button.classList.remove("copied");
+      }, 1600);
+    };
+
+    document.getElementById("playground-copy-input")?.addEventListener("click", async (event) => {
+      await copyText(input.value);
+      flash(event.currentTarget);
+    });
+    document.getElementById("playground-copy-output")?.addEventListener("click", async (event) => {
+      await copyText(currentOutput?.code ?? "");
+      flash(event.currentTarget);
+    });
+    document.getElementById("playground-download-input")?.addEventListener("click", () => {
+      download(`${currentSample.id}.lml`, input.value);
+    });
+    document.getElementById("playground-download-output")?.addEventListener("click", () => {
+      if (!currentOutput) return;
+      download(`${currentSample.id}.${extensionFor(currentOutput.language)}`, currentOutput.code);
+    });
+  })();
+</script>

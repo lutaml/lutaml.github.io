@@ -1,14 +1,130 @@
 ---
 import Base from "../layouts/Base.astro";
-import { premierProjects, extendedProjects, features } from "../data/projects";
+import CodeTabs from "../components/CodeTabs.astro";
+import { stackProjects } from "../data/projects";
+import { homeCodeTabs } from "../data/snippets";
+import {
+  useCaseLinks,
+  audienceLinks,
+  researchLinks,
+  quickstartUrl,
+  conformanceUrl,
+  auditUrl,
+  stateOfLutaMLUrl,
+} from "../data/site";
+import releases from "../data/releases.json";
+import conformance from "../data/conformance.json";
+import { renderInline } from "../lib/inline";
 
-// The lutaml-model -> lutaml rename is recorded in the December 2026 digest,
-// alongside the 0.12.17-0.12.19 releases it shipped in.
-const renameUrl =
-  "/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027/#the-lutaml-rename";
+const pkg = releases.packages;
+const version = (key: string) => pkg[key]?.version ?? "—";
+const versionUrl = (key: string) => pkg[key]?.url ?? "/data/releases.json";
+
+const suites = conformance.lutamlTestsuite;
+const moxmlRows = (conformance.moxmlConformance?.total ?? 0) + (conformance.moxmlIdentity?.total ?? 0);
+const refusals = conformance.lmlRefusals;
+const parity = conformance.parityInventory;
+
+const heroProof = [
+  {
+    value: "5",
+    label: "executable lens laws",
+    detail: "GetPut, PutGet, PutPut, edit-aware put and complement stability run in CI.",
+    href: "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
+    linkLabel: "sota-laws workflow",
+  },
+  {
+    value: String(suites?.runtimes?.length ?? 4),
+    label: "runtimes, one corpus",
+    detail: `${suites?.runtimes?.join(", ") ?? "Ruby, Rust, Python, Node-WASM"} replay ${suites?.files ?? 0} shared corpus files.`,
+    href: suites?.repoUrl ?? "https://github.com/lutaml/lutaml-testsuite",
+    linkLabel: "lutaml-testsuite",
+  },
+  {
+    value: "3",
+    label: "native C engines",
+    detail: "leptris for XML, yeptris for YAML/JSON and teptris for TOML, under moxml.",
+    href: "https://github.com/lutaml/lutaml/blob/main/docs/_guides/native-engines.adoc",
+    linkLabel: "native engines guide",
+  },
+  {
+    value: "Standards",
+    label: "in production",
+    detail: "NISO/ISO STS, OSCAL, ISO 10303/STEP and NIST Metaschema integrations.",
+    href: "/use-cases/standards-and-documents",
+    linkLabel: "standards use case",
+  },
+];
+
+const contrast = [
+  {
+    label: "Schema generators",
+    stops: "Generated classes model the declared schema; comments, processing instructions, namespace prefix spellings and unknown children have no field and are dropped.",
+    adds: "LutaML imports the schema and adds a first-class Complement that survives edits, plus Canon-equivalence round-trip checks.",
+  },
+  {
+    label: "Validators",
+    stops: "Validation checks a document against constraints in one language; it does not round-trip it, edit it or share a runtime across languages.",
+    adds: "One model validates, serializes, edits and compares across Ruby, Rust, Python and TypeScript through a shared engine contract.",
+  },
+  {
+    label: "Serializers",
+    stops: "A serializer maps a class to one format. Multiple formats become multiple copies that drift, with no test that the model itself round-trips.",
+    adds: "XML and key-value mappings share one declaration, with executable lens laws and incremental projection built in.",
+  },
+  {
+    label: "API and contract formats",
+    stops: "OpenAPI, ODCS and MCP describe services, contract metadata and tool transport; they do not execute a lossless document model or define exact-value wire identity.",
+    adds: "LutaML is the executable model layer underneath them, with canonical bundles, exact-value JSON and named refusals.",
+  },
+];
+
+const proofSummary = [
+  {
+    label: "Lens laws",
+    value: "5 laws",
+    detail: "GetPut, PutGet, PutPut, edit-aware put and complement stability, enforced by the sota-laws workflow.",
+    href: "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
+  },
+  {
+    label: "Cross-runtime suite",
+    value: `${suites?.files ?? 0} corpus files`,
+    detail: `Replayed by ${suites?.runtimes?.length ?? 4} runtimes (${suites?.runtimes?.join(", ") ?? ""}) with pinned source revisions.`,
+    href: suites?.repoUrl ?? "https://github.com/lutaml/lutaml-testsuite",
+  },
+  {
+    label: "Moxml datasets",
+    value: `${moxmlRows} rows`,
+    detail: `${conformance.moxmlConformance?.total ?? 0} conformance answers and ${conformance.moxmlIdentity?.total ?? 0} cross-runtime identity rows; dataset sizes, not pass counts.`,
+    href: conformance.moxmlConformance?.repoUrl ?? "https://github.com/moxml/moxml-testsuite",
+  },
+  {
+    label: "LML refusal corpus",
+    value: `${refusals?.total ?? 0} cases`,
+    detail: `${refusals?.refusing ?? 0} refusing cases across ${Object.keys(refusals?.byReason ?? {}).length} named reasons, plus ${refusals?.accepting ?? 0} accepted controls.`,
+    href: refusals?.datasetUrl ?? "https://github.com/lutaml/lutaml-testsuite",
+  },
+  {
+    label: "Ruby/Rust parity inventory",
+    value: `${parity?.total ?? 0} tracked features`,
+    detail: `As of ${parity?.baseline?.refreshed ?? "the last refresh"}: ${Object.entries(parity?.statuses ?? {})
+      .map(([status, count]) => `${count} ${status}`)
+      .join(", ")}. Tracked, not claimed complete.`,
+    href: parity?.readmeUrl ?? "https://github.com/lutaml/lutaml-rs/blob/main/docs/parity/README.adoc",
+  },
+  {
+    label: "Machine-readable data",
+    value: "JSON endpoints",
+    detail: "Releases, conformance datasets and playground fixtures are generated from upstream sources and published as JSON.",
+    href: "/data/index.json",
+  },
+];
 ---
-<Base title="LutaML — Universal Data Modeller">
-  <section class="home-hero">
+<Base
+  title="LutaML — Model once. Prove it. Run it everywhere."
+  description="LutaML is a lossless executable information model: one declaration for XML, JSON, YAML, TOML and Hash, executable lens laws, preserved residue, canonical equivalence and shared runtimes for Ruby, Rust, Python and TypeScript."
+>
+  <section class="home-hero home-hero-proof">
     <img
       src="/lutaml-logo_logo-full-light.svg"
       alt="LutaML Logo"
@@ -19,73 +135,135 @@ const renameUrl =
       alt="LutaML Logo"
       class="home-hero-logo dark-only"
     />
-    <h1>Universal Data Modeller</h1>
-    <p>
-      Define your data models once, use them everywhere. LutaML provides a unified approach
-      to data modeling across multiple formats and standards.
+    <p class="landing-eyebrow">The lossless executable information model</p>
+    <h1>Model once. Prove it. Run it everywhere.</h1>
+    <p class="home-hero-sub">
+      LutaML turns one declaration into a lossless, executable contract for XML, JSON, YAML, TOML and Hash.
+      It proves the round trip with executable lens laws, preserves what the model does not describe, and
+      runs the same contract in Ruby, Rust, Python and TypeScript.
     </p>
     <div class="home-hero-actions">
-      <a href="/guide/simple-tutorial" class="btn btn-brand">Get Started</a>
-      <a href="https://github.com/lutaml" class="btn btn-alt">View on GitHub</a>
+      <a href={quickstartUrl} class="btn btn-brand">Take the 5-minute quickstart</a>
+      <a href={conformanceUrl} class="btn btn-alt">See the conformance proof</a>
+      <a href={auditUrl} class="btn btn-alt">Bring a schema audit</a>
     </div>
     <p class="home-announcement">
-      The <code>lutaml-model</code> gem is now published as <code>lutaml</code>. See the{" "}
-      <a href={renameUrl}>migration announcement</a> and the{" "}
-      <a href="/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027">0.12.18–0.12.19 release digest</a>.
+      Current releases: <a href={versionUrl("lutaml")}>lutaml {version("lutaml")}</a> ·
+      <a href={versionUrl("lutaml-rs")}>lutaml-rs {version("lutaml-rs")}</a> ·
+      <a href={versionUrl("lutaml-py")}>lutaml-py {version("lutaml-py")}</a> ·
+      <a href={versionUrl("lutaml-ts")}>lutaml-ts {version("lutaml-ts")}</a>.
+      See the <a href={stateOfLutaMLUrl}>State of LutaML 2027</a> or the
+      <a href="/data/releases.json">generated release metadata</a>.
     </p>
   </section>
 
-  <section class="section">
-    <h2 class="section-title">
-      <span class="icon" aria-hidden="true">✦</span>
-      What's New
-    </h2>
-    <p class="section-description">
-      Releases, engineering milestones, and announcements from the LutaML ecosystem.
-    </p>
-    <div class="projects-grid">
-      <div class="project-card featured">
-        <h3>LutaML 0.12.18–0.12.19</h3>
-        <p>Lossless editing lands on the 0.12 line — executable lens laws, incremental projection, path editing, the first-class Complement, and the native Ruby lane — with the rename, canon-rs, and the SOTA 2027 candidates.</p>
-        <div class="links">
-          <a href="/blog/2026-12-19-lutaml-lossless-editing-and-sota-2027" class="primary">Read the digest</a>
-        </div>
-      </div>
-      <div class="project-card featured">
-        <h3>The Rust engine for LutaML</h3>
-        <p>lutaml-rs brings a native plan executor, parsanol grammar pipeline, LML document pipeline, and Ruby, Python, and WASM bindings.</p>
-        <div class="links">
-          <a href="/blog/2026-12-18-lutaml-rust-engine" class="primary">Read the engine update</a>
-        </div>
-      </div>
-      <div class="project-card featured">
-        <h3>CDATA is text</h3>
-        <p>Content mappings read CDATA sections as text in 0.12.16, and sts-ruby 0.6.21 round-trips the NISO/ISO STS reference documents.</p>
-        <div class="links">
-          <a href="/blog/2026-12-19-cdata-is-text-content-mappings-and-sts-round-trip" class="primary">Read the fix</a>
-        </div>
-      </div>
-      <div class="project-card featured">
-        <h3>Moxml goes independent</h3>
-        <p>The cross-language XML processing model now lives at moxml.org and the moxml GitHub organization.</p>
-        <div class="links">
-          <a href="/blog/2026-12-18-moxml-independent-project" class="primary">Read the announcement</a>
-        </div>
-      </div>
+  <section class="section section-tight">
+    <div class="hero-proof-grid">
+      {heroProof.map((item) => (
+        <a class="proof-card" href={item.href} {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+          <strong>{item.value}</strong>
+          <span class="proof-card-label">{item.label}</span>
+          <span class="proof-card-detail">{item.detail}</span>
+          <span class="proof-card-link">{item.linkLabel} →</span>
+        </a>
+      ))}
     </div>
   </section>
 
   <section class="section">
-    <h2 class="section-title">
-      <span class="icon" aria-hidden="true">★</span>
-      Premier Projects
-    </h2>
+    <h2 class="section-title">The same model in five surfaces</h2>
     <p class="section-description">
-      The core projects that form the foundation of the LutaML ecosystem.
+      LML is the normative declaration; the Ruby, Rust, Python and TypeScript surfaces execute it.
+      The example below is the same <code>Book</code> model in each. LML and Ruby show the declaration and
+      round trip; the TypeScript tab shows the document-validation and code-generation boundary.
+    </p>
+    <CodeTabs samples={homeCodeTabs} id="home-code-tabs" label="Book model in LML, Ruby, Rust, Python and TypeScript" />
+    <p class="note-text">
+      API names follow the published runtime repositories: <a href="https://github.com/lutaml/lutaml">lutaml</a>,
+      <a href="https://github.com/lutaml/lutaml-rs">lutaml-rs</a>,
+      <a href="https://github.com/lutaml/lutaml-py">lutaml-py</a> and
+      <a href="https://github.com/lutaml/lutaml-ts">lutaml-ts</a>. The TypeScript runtime validates LML
+      JSON documents and bundles and generates codecs; it does not compile LML text.
+    </p>
+  </section>
+
+  <section class="section section-alt">
+    <h2 class="section-title">Where existing tools stop</h2>
+    <p class="section-description">
+      Each category solves part of the problem. LutaML is designed for the part they leave out: an executable
+      model that proves its own round trip and preserves the document it did not fully describe.
+    </p>
+    <div class="contrast-grid">
+      {contrast.map((item) => (
+        <article class="contrast-card">
+          <h3>{item.label}</h3>
+          <p class="contrast-stop"><span>They stop at</span>{item.stops}</p>
+          <p class="contrast-add"><span>LutaML adds</span>{item.adds}</p>
+        </article>
+      ))}
+    </div>
+    <p class="section-more">
+      <a href="/compare">Read the comparison battlecards →</a>
+    </p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Pick your use case</h2>
+    <p class="section-description">
+      Each page states the pain, the outcome, the proof links, a code demonstration and the migration path.
+    </p>
+    <div class="usecase-grid">
+      {useCaseLinks.map((link) => (
+        <a class="usecase-card" href={link.href}>
+          <span class="usecase-card-arrow" aria-hidden="true">→</span>
+          <h3>{link.label}</h3>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <h2 class="section-title">Pick your role</h2>
+    <div class="usecase-grid usecase-grid-four">
+      {audienceLinks.map((link) => (
+        <a class="usecase-card" href={link.href}>
+          <span class="usecase-card-arrow" aria-hidden="true">→</span>
+          <h3>{link.label}</h3>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Proof, not promises</h2>
+    <p class="section-description">
+      Every number below is rendered from <a href="/data/conformance.json">generated JSON</a> refreshed from
+      upstream repositories. Dataset sizes are not pass counts, and the parity inventory reports partial and
+      missing rows honestly.
+    </p>
+    <div class="proof-summary-grid">
+      {proofSummary.map((item) => (
+        <a class="proof-summary-card" href={item.href} {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+          <span class="proof-summary-label">{item.label}</span>
+          <strong>{item.value}</strong>
+          <p set:html={renderInline(item.detail)} />
+        </a>
+      ))}
+    </div>
+    <p class="section-more">
+      <a href={conformanceUrl}>Open the conformance proof dashboard →</a>
+    </p>
+  </section>
+
+  <section class="section section-alt">
+    <h2 class="section-title">The existing stack</h2>
+    <p class="section-description">
+      Versions are read from live package registries. Each card links to its repository and the registry
+      proof of the published version.
     </p>
     <div class="projects-grid">
-      {premierProjects.map((project) => (
-        <div class="project-card featured">
+      {stackProjects.map((project) => (
+        <article class="project-card featured">
           <h3>
             {project.name}
             {project.version && <span class="version">{project.version}</span>}
@@ -96,45 +274,53 @@ const renameUrl =
             {project.docs && (
               <a href={project.docs} class="secondary" target="_blank" rel="noopener">Docs</a>
             )}
+            {project.releaseUrl && (
+              <a href={project.releaseUrl} class="secondary" target="_blank" rel="noopener">Release</a>
+            )}
           </div>
-        </div>
+        </article>
       ))}
     </div>
   </section>
 
   <section class="section">
-    <h2 class="section-title">
-      <span class="icon" aria-hidden="true">⬡</span>
-      Extended Models
-    </h2>
+    <h2 class="section-title">Latest research and case studies</h2>
     <p class="section-description">
-      Extend LutaML's capabilities with specialized modeling tools.
+      The State of LutaML 2027 report and six vertical case studies, each with linked evidence and
+      reproducible fixtures.
     </p>
-    <div class="project-list">
-      {extendedProjects.map((project) => (
-        <div class="project-list-item">
-          <a href={project.github} target="_blank" rel="noopener">{project.name}</a>
-          <span class="category-badge extended">{project.category}</span>
-        </div>
+    <div class="research-grid">
+      <a class="research-card research-card-lead" href={stateOfLutaMLUrl}>
+        <span class="research-tag">Report</span>
+        <h3>State of LutaML 2027</h3>
+        <p>Category map, SOTA rubric, formal specification status, parity scorecard, benchmark methodology, adoption and remaining gaps.</p>
+        <span class="research-link">Read the report →</span>
+      </a>
+      {researchLinks.slice(1).map((link) => (
+        <a class="research-card" href={link.href}>
+          <span class="research-tag">Case study</span>
+          <h3>{link.label.replace("Case study: ", "")}</h3>
+          <span class="research-link">Read →</span>
+        </a>
       ))}
     </div>
+    <p class="section-more">
+      <a href="/blog">All posts and releases →</a>
+    </p>
   </section>
 
   <section class="section">
-    <h2 class="section-title">
-      <span class="icon" aria-hidden="true">✦</span>
-      Features
-    </h2>
-    <div class="features-grid">
-      {features.map((feature) => (
-        <div class="feature-card">
-          <h4>
-            <span aria-hidden="true">{feature.icon}</span>
-            {feature.title}
-          </h4>
-          <p>{feature.description}</p>
-        </div>
-      ))}
+    <div class="final-cta">
+      <h2>Start with one model, prove it on one document.</h2>
+      <p>
+        Take the five-minute Ruby quickstart, inspect the generated conformance data, or bring a schema and
+        a representative document to see the Canon diff before committing to a migration.
+      </p>
+      <div class="landing-actions">
+        <a href={quickstartUrl} class="btn btn-brand">5-minute quickstart</a>
+        <a href={conformanceUrl} class="btn btn-alt">Conformance proof</a>
+        <a href={auditUrl} class="btn btn-alt">Bring a schema audit</a>
+      </div>
     </div>
   </section>
 </Base>

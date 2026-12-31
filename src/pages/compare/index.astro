@@ -1,0 +1,23 @@
+---
+import CollectionIndex from "../../components/CollectionIndex.astro";
+import { comparisons } from "../../data/compare";
+---
+<CollectionIndex
+  eyebrow="Compare"
+  title="Honest comparisons against the alternatives."
+  subtitle="Each battlecard states where the alternative wins, where it stops, when to choose LutaML, how to use both together, and the proof links behind every claim."
+  metaTitle="Compare"
+  metaDescription="LutaML compared with LinkML, XSD generators, Pydantic and msgspec, OpenAPI/TypeSpec/Smithy, ODCS/MCP and NIST Metaschema."
+  pages={comparisons}
+  extraSections={[
+    {
+      title: "Read the proof",
+      body: "Conformance datasets, the parity inventory and the refusal corpus are generated from upstream sources and published as machine-readable JSON.",
+      links: [
+        { label: "Conformance proof", href: "/conformance" },
+        { label: "Why LutaML", href: "/why-lutaml" },
+        { label: "State of LutaML 2027", href: "/blog/2026-12-31-state-of-lutaml-2027" },
+      ],
+    },
+  ]}
+/>

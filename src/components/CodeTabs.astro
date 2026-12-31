@@ -1,0 +1,134 @@
+---
+interface Sample {
+  label: string;
+  language: string;
+  code: string;
+}
+
+interface Props {
+  samples: Sample[];
+  id?: string;
+  label?: string;
+}
+
+const {
+  samples,
+  id = `code-tabs-${String(label)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")}`,
+  label = "Code samples",
+} = Astro.props;
+---
+<div class="code-tabs" data-code-tabs>
+  <div class="code-tablist" role="tablist" aria-label={label}>
+    {samples.map((sample, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`${id}-tab-${index}`}
+        aria-controls={`${id}-panel-${index}`}
+        aria-selected={index === 0 ? "true" : "false"}
+        tabindex={index === 0 ? 0 : -1}
+        class="code-tab"
+        data-code-tab
+      >
+        {sample.label}
+      </button>
+    ))}
+  </div>
+  {samples.map((sample, index) => (
+    <div
+      role="tabpanel"
+      id={`${id}-panel-${index}`}
+      aria-labelledby={`${id}-tab-${index}`}
+      class="code-panel"
+      data-code-panel
+      hidden={index !== 0}
+    >
+      <div class="code-panel-head">
+        <span class="code-lang">{sample.language}</span>
+        <button type="button" class="code-copy" data-copy-code aria-label={`Copy ${sample.label} code`}>
+          Copy
+        </button>
+      </div>
+      <pre class="code-block" tabindex="0"><code>{sample.code}</code></pre>
+    </div>
+  ))}
+</div>
+
+<script>
+  (() => {
+    const copyText = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "absolute";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(area);
+        return ok;
+      }
+    };
+
+    const bindCopy = (root) => {
+      root.querySelectorAll("[data-copy-code]").forEach((button) => {
+        if (button.dataset.copyBound) return;
+        button.dataset.copyBound = "true";
+        button.addEventListener("click", async () => {
+          const panel = button.closest("[data-code-panel]");
+          const code = panel?.querySelector("pre code")?.textContent ?? "";
+          await copyText(code);
+          const original = button.textContent;
+          button.textContent = "Copied";
+          button.classList.add("copied");
+          window.setTimeout(() => {
+            button.textContent = original;
+            button.classList.remove("copied");
+          }, 1800);
+        });
+      });
+    };
+
+    document.querySelectorAll("[data-code-tabs]").forEach((root) => {
+      if (root.dataset.tabsBound) return;
+      root.dataset.tabsBound = "true";
+
+      const tabs = Array.from(root.querySelectorAll("[data-code-tab]"));
+      const panels = Array.from(root.querySelectorAll("[data-code-panel]"));
+      bindCopy(root);
+
+      const select = (index, focus = false) => {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+        });
+        panels.forEach((panel, i) => {
+          panel.hidden = i !== index;
+        });
+        if (focus) tabs[index]?.focus();
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => select(index));
+        tab.addEventListener("keydown", (event) => {
+          let next = null;
+          if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = tabs.length - 1;
+          if (next === null) return;
+          event.preventDefault();
+          select(next, true);
+        });
+      });
+    });
+  })();
+</script>
