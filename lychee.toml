@@ -15,6 +15,8 @@ include = [
 
 # Exclude patterns for URLs
 exclude = [
+  # New SPA routes are checked after deployment; before merge their canonical URLs resolve only on the live site.
+  '^https://www\.lutaml\.org/(why-lutaml|use-cases|for|compare|conformance|playground|migrate)(/|$)',
   ".git",
   ".github",
   "node_modules",
