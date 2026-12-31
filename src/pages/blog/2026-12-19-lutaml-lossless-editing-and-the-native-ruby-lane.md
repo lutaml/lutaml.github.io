@@ -27,7 +27,7 @@ The migration is already complete across the Metanorma ecosystem — metanorma, 
 
 A lens is only as trustworthy as the laws it satisfies, so the 0.12 line turned those laws into tests that run across XML adapters and key-value serializers. **GetPut** confirms that parsing a document and serializing the parsed model reproduces an equivalent document. **PutGet** confirms that serializing a model and parsing the result returns the original model. **PutPut** confirms that repeated serialization is idempotent. **Edit-aware put** confirms that programmatic edits survive a round trip. **Complement stability** confirms that unmodeled residue survives an edit-and-put cycle.
 
-The suite runs with Canon as the equivalence oracle over deterministic corpora and generated shapes. The design rule it enforces is that a lane which cannot satisfy a law must say so: it records an explicit `opt_out!` clause and the suite asserts the documented fallback, rather than silently dropping data. The complete suite runs in CI through the lens laws workflow and locally through `rake sota:laws`.
+The suite runs with Canon as the equivalence oracle over deterministic corpora and generated shapes. The design rule it enforces is that a lane which cannot satisfy a law must say so: it records an explicit `opt_out!` clause and the suite asserts the documented fallback, rather than silently dropping data. The complete suite runs in CI through the lens laws workflow and locally through `rake lens:laws`.
 
 ## Incremental projection and path editing
 

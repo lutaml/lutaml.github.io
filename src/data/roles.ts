@@ -27,7 +27,7 @@ const LINKS = {
   lmlConformance:
     "https://github.com/lutaml/lutaml/blob/main/docs/_references/lml-conformance.adoc",
   lensLaws:
-    "https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml",
+    "https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml",
   testSuite: "https://github.com/lutaml/lutaml-testsuite",
   tsRuntimeSurface:
     "https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md",

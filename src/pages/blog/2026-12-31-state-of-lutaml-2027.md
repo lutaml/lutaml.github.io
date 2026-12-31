@@ -41,7 +41,7 @@ The 2027 rubric has ten properties. Each is stated with its evidence link; a pro
 
 | Rubric property | Status | Evidence |
 |---|---|---|
-| Executable lens laws | Shipped | GetPut, PutGet, PutPut, edit-aware put and complement stability run in the [lens laws workflow](https://github.com/lutaml/lutaml/actions/workflows/sota-laws.yml) via `bundle exec rake sota:laws`. |
+| Executable lens laws | Shipped | GetPut, PutGet, PutPut, edit-aware put and complement stability run in the [lens laws workflow](https://github.com/lutaml/lutaml/actions/workflows/lens-laws.yml) via `bundle exec rake lens:laws`. |
 | First-class Complement | Shipped | `Lutaml::Model::Complement` preserves comments, processing instructions, namespaces, prefix spellings, unknown children and text residue; put merges model and residue. [Complement documentation](https://github.com/lutaml/lutaml/blob/main/docs/complement.adoc), [lutaml/lutaml#1704](https://github.com/lutaml/lutaml/pull/1704), [#1705](https://github.com/lutaml/lutaml/pull/1705). |
 | Incremental projection | Shipped for compiled key-value lanes | `delta_put` re-emits mutated subtrees with parity to full emission; unsupported lanes raise `DeltaUnsupportedError` with a named opt-out. [Incremental projection](https://github.com/lutaml/lutaml/blob/main/docs/incremental-projection.adoc). |
 | Path-addressed editing | Shipped | `Lutaml::Path` views, updates and stable diff-to-patch wire format. [Path guide](https://github.com/lutaml/lutaml/blob/main/docs/_guides/lutaml-path.adoc). |

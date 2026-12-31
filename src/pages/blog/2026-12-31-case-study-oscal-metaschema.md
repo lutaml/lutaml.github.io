@@ -106,7 +106,7 @@ ruby -e 'require "metaschema"; ms = Metaschema::Root.from_file(ARGV[0]); puts ms
 
 # The lutaml-side OSCAL catalog complement fixture
 # spec/fixtures/... in lutaml/lutaml, exercised by:
-bundle exec rake sota:laws
+bundle exec rake lens:laws
 ```
 
 ## Links
