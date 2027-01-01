@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/BlogPost.astro
 title: "LutaML 0.12.18: Executable Lens Laws, Incremental Projection, Path Editing, and Normative LML"
-description: "The LutaML 0.12 line lands the four SOTA editing rungs — a property-based lens-laws suite, delta put, path-addressed views and patches, and LML as a normative source — alongside CDATA content and type-resolution fixes."
+description: "The LutaML 0.12 line lands the four editing rungs — a property-based lens-laws suite, delta put, path-addressed views and patches, and LML as a normative source — alongside CDATA content and type-resolution fixes."
 authors:
   - Ribose
 date: 2026-12-18
@@ -21,7 +21,7 @@ Lenses are only as trustworthy as the laws they satisfy. The new lens-laws suite
 - **Edit-aware put** confirms that programmatic edits survive a round-trip.
 - **Complement stability** confirms that unmodeled residue survives an edit and put cycle.
 
-The suite runs with Canon as the equivalence oracle over deterministic corpora and generated shapes. Where a compiled lane cannot satisfy a law, it records an explicit `opt_out!` clause instead of silently dropping data, and the suite asserts the documented fallback. The complete suite runs in CI through the `SOTA lens laws` workflow and locally through `rake sota:laws`.
+The suite runs with Canon as the equivalence oracle over deterministic corpora and generated shapes. Where a compiled lane cannot satisfy a law, it records an explicit `opt_out!` clause instead of silently dropping data, and the suite asserts the documented fallback. The complete suite runs in CI through the lens laws workflow and locally through `rake lens:laws`.
 
 ## Incremental projection through delta put
 
@@ -51,4 +51,4 @@ Consumers on the current line can upgrade with the usual dependency declaration:
 gem "lutaml", "~> 0.12.0"
 ```
 
-The full source and issue tracker are available at [github.com/lutaml/lutaml](https://github.com/lutaml/lutaml), and the lens laws, delta put, path editing, and normative LML work are tracked in the [SOTA campaign](https://github.com/lutaml/lutaml).
+The full source and issue tracker are available at [github.com/lutaml/lutaml](https://github.com/lutaml/lutaml), and the lens laws, delta put, path editing, and normative LML work are tracked in the [lutaml/lutaml repository](https://github.com/lutaml/lutaml).

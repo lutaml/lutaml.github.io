@@ -9,7 +9,7 @@ date: 2026-12-19
 
 # LutaML 0.12.19: First-Class Complement and the Native Ruby Lane
 
-LutaML 0.12.19 is now available on RubyGems. This release completes SOTA Rung 1 with the first-class Complement abstraction and introduces the native Ruby lane that connects the `lutaml` gem to the Rust plan executor.
+LutaML 0.12.19 is now available on RubyGems. This release completes the first editing rung with the first-class Complement abstraction and introduces the native Ruby lane that connects the `lutaml` gem to the Rust plan executor.
 
 ## The first-class Complement
 
