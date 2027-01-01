@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/BlogPost.astro
 title: "Case study: NISO STS and ISO STS round-trip"
-description: "Two silent data-loss bugs in NISO/ISO STS documents: CDATA sections read as empty arrays and a namespaced child emitted with a doubled prefix. Here is the before, the fix and the Canon-equivalent after."
+description: "Two silent data-loss bugs in NISO/ISO STS round trips: an empty CDATA array and a doubled namespace prefix, and how both were fixed."
 authors:
   - Ribose
 date: 2026-12-31
@@ -54,6 +54,46 @@ Two changes landed together:
 
 The tests were un-pended so a regression fails the build instead of being skipped.
 
+### Why the prefix spelling never bound
+
+Why did the rule never bind? The matcher does not parse prefix syntax out of the mapping string. It compares an element's expanded name, namespace URI plus local name, against each rule. A rule written as `map_element "tbx:entailedTerm"` asks the matcher for a local name that contains a colon, so it never matches `<tbx:entailedTerm>` in the `urn:iso:std:iso:30042:ed-1` namespace. The element is still valid in the source, and the serializer still knows a `tbx:entailedTerm` model elsewhere in the class graph, so the failure appears on output as an inserted or moved element rather than as a parse error. The same spelling was used across the NISO/ISO STS model set; the pull request touched 80 files, which is why three reference documents failed together and why the change has to be checked against the whole model set rather than one class.
+
+### What a correct namespaced child rule looks like
+
+The corrected rule is small, but the two spellings look natural in Ruby. The child rule names the local element only; the child class declares its namespace, and that declaration supplies the URI the matcher uses. This is an abbreviated view of `lib/sts/niso_sts/paragraph.rb` and `lib/sts/tbx_iso_tml/entailed_term.rb`:
+
+```ruby
+class Paragraph < Lutaml::Model::Serializable
+  attribute :tbx_entailed_term, ::Sts::TbxIsoTml::EntailedTerm, collection: true
+
+  xml do
+    element "p"
+    mixed_content
+    map_content to: :text
+    map_element "entailedTerm", to: :tbx_entailed_term
+    # Before sts-ruby #102 this rule read "tbx:entailedTerm" and never bound.
+  end
+end
+
+class EntailedTerm < Lutaml::Model::Serializable
+  attribute :id, :string
+  attribute :target, :string
+  attribute :xtarget, :string
+  attribute :lang, Lutaml::Xml::W3c::XmlLangType
+  attribute :value, :string
+
+  xml do
+    element "entailedTerm"
+    namespace ::Sts::Namespaces::TbxNamespace
+    map_attribute "id", to: :id
+    map_attribute "target", to: :target
+    map_attribute "xtarget", to: :xtarget
+    map_attribute "lang", to: :lang
+    map_content to: :value
+  end
+end
+```
+
 ## After
 
 The three reference documents in `spec/round_trip/reference_docs_spec.rb` and the TBX-ISO-TML example round-trip Canon-equivalent. The published result in the [companion release post](/blog/2026-12-19-cdata-is-text-content-mappings-and-sts-round-trip) was 7422 examples, 0 failures and 16 pending for the sts-ruby suite, and 8652 examples with 0 failures for the lutaml suite that includes the new CDATA content spec.
@@ -67,6 +107,8 @@ Canon.equivalent?(reference_xml, emitted_xml, profile: :spec_friendly)
 # => true after the fixes; before them the structured diff reported the
 #    inserted tbx:entailedTerm element and the moved mixed-content child.
 ```
+
+The check compares the whole document, not selected fields. Expanded names mean a prefix change, a namespace binding change or a moved mixed-content child changes the comparison result; a field assertion on `title` or `tex-math` would pass while the document was still wrong. For your own STS models, the practical rule is to declare the namespace on the child class and write plain local names in every `map_element` rule, then run both specs above and let Canon compare the emitted document with the original. The one limitation of the profile is that `spec_friendly` compares document structure and content rather than byte-for-byte formatting: whitespace differences do not fail the check.
 
 ## Reproduce the check
 
@@ -85,7 +127,7 @@ bundle exec rspec spec/sts_spec.rb
 #   cd lutaml && bundle exec rspec spec/lutaml/xml/cdata_content_spec.rb
 ```
 
-The sts-ruby repository is at [metanorma/sts-ruby](https://github.com/metanorma/sts-ruby). The two issues behind the work are [metanorma/sts-ruby#71](https://github.com/metanorma/sts-ruby/issues/71) (CDATA content) and [metanorma/sts-ruby#98](https://github.com/metanorma/sts-ruby/issues/98) (namespaced round trip).
+The sts-ruby repository is at [metanorma/sts-ruby](https://github.com/metanorma/sts-ruby). The two issues behind the work are [metanorma/sts-ruby#71](https://github.com/metanorma/sts-ruby/issues/71) (CDATA content) and [metanorma/sts-ruby#98](https://github.com/metanorma/sts-ruby/issues/98) (namespaced round trip). A passing run reports no failures and no pending entries for the three documents; when a document fails, the matcher prints the structured diff as in the inserted-element line above, so read the diff before changing a mapping.
 
 ## What the case study demonstrates
 

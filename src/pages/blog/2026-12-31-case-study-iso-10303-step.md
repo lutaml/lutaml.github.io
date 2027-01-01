@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/BlogPost.astro
 title: "Case study: ISO 10303 and STEP EXPRESS with Expressir and Parsanol"
-description: "Before-and-after EXPRESS parsing with Expressir: a Parsanol-generated Rust parser takes raw parsing from 70.0s to 4.3s on the STEPmod Resource Library and end-to-end parsing from 132.47s to 90.87s, while remarks stay in place."
+description: "How a Parsanol-generated Rust parser takes EXPRESS raw parsing from 70.0s to 4.3s and end-to-end parsing from 132.47s to 90.87s, with remarks intact."
 authors:
   - Ribose
 date: 2026-12-31
@@ -31,7 +31,7 @@ Expressir also preserves remarks in their original positions rather than discard
 
 Expressir declares its EXPRESS grammar once with Parsanol. Parsanol's [PARG grammar language](https://www.parsanol.org/parg) compiles the grammar to a sealed, checksummed portable artifact that parses byte-identically across Rust, Ruby, Python, TypeScript and WebAssembly. Expressir uses both parsers from the same grammar:
 
-- When the `parsanol` gem with its native extension is installed, Expressir uses the Rust parser automatically.
+- When you have the `parsanol` gem with its native extension installed, Expressir uses the Rust parser automatically.
 - When the native extension is unavailable, Expressir falls back to the pure Ruby parser, which reads the same grammar. The fallback is a performance decision rather than a compatibility risk.
 
 ```ruby
@@ -70,7 +70,15 @@ The phase breakdown is the important part of the result:
 | Result decoding in Ruby | — | 65.7s | — |
 | End-to-end | 132.47s | 90.87s | 1.5x |
 
-The raw Rust parser is 16x faster, and Ruby-side result decoding takes 65.7 seconds, which limits the end-to-end gain to 1.5x. The report states this plainly: making the parse free would have saved at most the 70 seconds the parse took, and the other 65 seconds of decoding was never within the parser's reach. Moving result decoding into Rust is the next optimisation target, not a claim already delivered.
+Why does a 16x parser show up as 1.5x end to end? The raw Rust parser is 16x faster, but Ruby-side result decoding takes 65.7 seconds, which limits the end-to-end gain to 1.5x. The report states this plainly: making the parse free would have saved at most the 70 seconds the parse took, and the other 65 seconds of decoding was never within the parser's reach. Moving result decoding into Rust is the next optimisation target, not a claim already delivered.
+
+### How the benchmark was measured
+
+The benchmark harness lives in the Expressir repository under `benchmark/`, with `srl_ruby_benchmark.rb` for the pure Ruby parser and `srl_native_benchmark.rb` for the native parser. Each script parses the same 23 `.exp` files from the STEPmod Resource Library, performs a warm-up parse before timing, and calls the parser with `skip_references: true`, so the measured time covers parsing and building the in-memory model rather than reference resolution. The run reports success counts, total time, lines per second and per-file timings; the figures in the tables above come from that run on one machine.
+
+### Limitations of the measurement
+
+The measurement has one clear limitation: it is a single-machine wall-clock run of parse and result construction, not a memory benchmark, and `skip_references: true` leaves reference resolution, pretty-printing and LER package generation outside the timer. Because the Ruby-side decoding of the native result still takes 65.7 seconds, the end-to-end gain is 1.5x even though the raw parser is 16x faster; moving decoding into Rust is the next step, and until then the native extension is a per-job improvement rather than an order-of-magnitude change.
 
 ## Related pieces of the EXPRESS stack
 

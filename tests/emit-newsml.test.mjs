@@ -360,3 +360,154 @@ describe("blog post structured data", () => {
     });
   }
 });
+
+// ---------------------------------------------------------------------------
+// Prose word floor (800 words) from the 2027-01-01 news audit.
+//
+// The count matches the audit's extractProse/countWords method: take the
+// page's <main> (or <article>) region, strip script/style/svg/pre/code blocks
+// and HTML comments, strip the remaining tags, decode entities, and count
+// whitespace-separated tokens containing a letter or number.
+// ---------------------------------------------------------------------------
+
+function stripTagBlock(html, tagName, replacement) {
+  let current = html;
+  for (;;) {
+    const lower = current.toLowerCase();
+    const openToken = `<${tagName}`;
+    const closeToken = `</${tagName}`;
+    let start = lower.indexOf(openToken);
+    while (start !== -1) {
+      const nextChar = lower[start + openToken.length];
+      if (!nextChar || /[\s/>]/.test(nextChar)) break;
+      start = lower.indexOf(openToken, start + openToken.length);
+    }
+    if (start === -1) break;
+    const closeStart = lower.indexOf(closeToken, start + openToken.length);
+    if (closeStart === -1) {
+      current = current.slice(0, start) + replacement;
+      break;
+    }
+    const closeEnd = current.indexOf(">", closeStart + closeToken.length);
+    if (closeEnd === -1) {
+      current = current.slice(0, start) + replacement;
+      break;
+    }
+    current = current.slice(0, start) + replacement + current.slice(closeEnd + 1);
+  }
+  return current;
+}
+
+function stripComments(html, replacement) {
+  let current = html;
+  for (;;) {
+    const start = current.indexOf("<!--");
+    if (start === -1) break;
+    const end = current.indexOf("-->", start + 4);
+    if (end === -1) {
+      current = current.slice(0, start) + replacement;
+      break;
+    }
+    current = current.slice(0, start) + replacement + current.slice(end + 3);
+  }
+  return current;
+}
+
+function firstTagBlock(html, tagName) {
+  const lower = html.toLowerCase();
+  const openToken = `<${tagName}`;
+  let start = lower.indexOf(openToken);
+  while (start !== -1) {
+    const nextChar = lower[start + openToken.length];
+    if (!nextChar || /[\s/>]/.test(nextChar)) break;
+    start = lower.indexOf(openToken, start + openToken.length);
+  }
+  if (start === -1) return null;
+  const openEnd = html.indexOf(">", start);
+  if (openEnd === -1) return null;
+  const closeStart = lower.indexOf(`</${tagName}`, openEnd + 1);
+  if (closeStart === -1) return null;
+  return html.slice(openEnd + 1, closeStart);
+}
+
+function decodeEntities(input) {
+  return String(input).replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/gi, (match, entity) => {
+    switch (entity.toLowerCase()) {
+      case "amp":
+        return "&";
+      case "lt":
+        return "<";
+      case "gt":
+        return ">";
+      case "quot":
+        return '"';
+      case "apos":
+        return "'";
+      case "nbsp":
+        return " ";
+      case "copy":
+        return "©";
+      case "hellip":
+        return "…";
+      case "mdash":
+        return "—";
+      case "ndash":
+        return "–";
+      default:
+        break;
+    }
+    try {
+      const lower = entity.toLowerCase();
+      if (lower.startsWith("#x")) return String.fromCodePoint(Number.parseInt(lower.slice(2), 16));
+      if (lower.startsWith("#")) return String.fromCodePoint(Number.parseInt(lower.slice(1), 10));
+    } catch {
+      // An invalid code point leaves the entity untouched.
+    }
+    return match;
+  });
+}
+
+function extractProse(html) {
+  let region = firstTagBlock(html, "main") ?? firstTagBlock(html, "article");
+  if (region === null) {
+    region = stripTagBlock(html, "nav", " ");
+    region = stripTagBlock(region, "header", " ");
+    region = stripTagBlock(region, "footer", " ");
+    region = stripTagBlock(region, "aside", " ");
+  }
+  let cleaned = stripTagBlock(region, "script", " ");
+  cleaned = stripTagBlock(cleaned, "style", " ");
+  cleaned = stripTagBlock(cleaned, "svg", " ");
+  cleaned = stripTagBlock(cleaned, "pre", " ");
+  cleaned = stripTagBlock(cleaned, "code", " ");
+  cleaned = stripComments(cleaned, " ");
+  let previous;
+  do {
+    previous = cleaned;
+    cleaned = cleaned.replace(/<[^>]+>/g, " ");
+  } while (cleaned !== previous);
+  return decodeEntities(cleaned).replace(/\s+/g, " ").trim();
+}
+
+function countWords(text) {
+  if (!text) return 0;
+  return text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
+}
+
+describe("blog post prose floor (2027-01-01 news audit)", () => {
+  const posts = getDatedPosts();
+
+  for (const post of posts) {
+    it(`meets the 800-word prose floor for ${post.id}`, () => {
+      const html = readFileSync(
+        join("dist", "blog", post.id, "index.html"),
+        "utf8",
+      );
+      const words = countWords(extractProse(html));
+      assert.ok(
+        words >= 800,
+        `${post.id}: ${words} prose words, below the 800-word floor`,
+      );
+    });
+  }
+});
