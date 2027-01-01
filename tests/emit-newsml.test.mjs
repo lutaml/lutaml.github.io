@@ -201,3 +201,162 @@ describe("folded post redirects", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// Article structured data.
+//
+// Every blog post page emits the site-level WebSite node plus a BlogPosting
+// and a BreadcrumbList for the article. The assertions follow the fields
+// Google's Article and Breadcrumb structured-data guidance marks required or
+// recommended, plus the datePublished timezone requirement in the 2027-01-01
+// news audit.
+// ---------------------------------------------------------------------------
+
+const ISO_DATETIME_WITH_ZONE =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function readJsonLd(html) {
+  return [
+    ...html.matchAll(
+      /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+    ),
+  ].map((match) => JSON.parse(match[1]));
+}
+
+function assertHttpsUrl(value, label) {
+  assert.equal(typeof value, "string", `${label} must be a string`);
+  const url = new URL(value);
+  assert.equal(url.protocol, "https:", `${label} must use https`);
+  return url;
+}
+
+function distPathForSiteUrl(value, label) {
+  const url = assertHttpsUrl(value, label);
+  assert.equal(url.origin, BASE_URL, `${label} must point at ${BASE_URL}`);
+  return join("dist", decodeURIComponent(url.pathname.replace(/^\/+/, "")));
+}
+
+describe("blog post structured data", () => {
+  const posts = getDatedPosts();
+
+  for (const post of posts) {
+    it(`emits valid BlogPosting and BreadcrumbList JSON-LD for ${post.id}`, () => {
+      const html = readFileSync(
+        join("dist", "blog", post.id, "index.html"),
+        "utf8",
+      );
+      const nodes = readJsonLd(html);
+      const types = nodes.map((node) => node["@type"]);
+
+      assert.strictEqual(
+        types.filter((type) => type === "WebSite").length,
+        1,
+        `${post.id}: expected exactly one WebSite node`,
+      );
+      assert.strictEqual(
+        types.filter((type) => type === "BlogPosting").length,
+        1,
+        `${post.id}: expected exactly one BlogPosting node`,
+      );
+      assert.strictEqual(
+        types.filter((type) => type === "BreadcrumbList").length,
+        1,
+        `${post.id}: expected exactly one BreadcrumbList node`,
+      );
+
+      const article = nodes.find((node) => node["@type"] === "BlogPosting");
+      const breadcrumb = nodes.find((node) => node["@type"] === "BreadcrumbList");
+
+      for (const node of nodes) {
+        assert.equal(node["@context"], "https://schema.org");
+      }
+
+      const canonicalMatch = html.match(
+        /<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i,
+      );
+      assert.ok(canonicalMatch, `${post.id}: missing canonical link`);
+      const canonical = canonicalMatch[1];
+
+      assert.ok(
+        typeof article.headline === "string" && article.headline.length > 0,
+        `${post.id}: headline is required`,
+      );
+      assert.equal(article.url, canonical, `${post.id}: article url must match canonical`);
+      assert.ok(
+        typeof article.description === "string" && article.description.length > 0,
+        `${post.id}: description is required`,
+      );
+
+      const datePublished = article.datePublished;
+      assert.match(
+        datePublished,
+        ISO_DATETIME_WITH_ZONE,
+        `${post.id}: datePublished needs a time and timezone`,
+      );
+      assert.ok(
+        !Number.isNaN(Date.parse(datePublished)),
+        `${post.id}: datePublished must parse as a date`,
+      );
+      assert.ok(
+        datePublished.startsWith(post.id.slice(0, 10)),
+        `${post.id}: datePublished must match the post date`,
+      );
+      assert.match(
+        article.dateModified,
+        ISO_DATETIME_WITH_ZONE,
+        `${post.id}: dateModified needs a time and timezone`,
+      );
+
+      const authors = Array.isArray(article.author) ? article.author : [article.author];
+      assert.ok(authors.length > 0, `${post.id}: author is required`);
+      for (const author of authors) {
+        assert.ok(
+          typeof author.name === "string" && author.name.length > 0,
+          `${post.id}: author.name is required`,
+        );
+        assertHttpsUrl(author.url, `${post.id}: author.url`);
+      }
+
+      assert.ok(
+        typeof article.publisher?.name === "string" && article.publisher.name.length > 0,
+        `${post.id}: publisher.name is required`,
+      );
+      assertHttpsUrl(article.publisher.url, `${post.id}: publisher.url`);
+      assert.ok(
+        existsSync(
+          distPathForSiteUrl(article.publisher.logo?.url, `${post.id}: publisher.logo.url`),
+        ),
+        `${post.id}: publisher logo file must exist`,
+      );
+
+      const image = Array.isArray(article.image) ? article.image[0] : article.image;
+      const imageUrl = typeof image === "string" ? image : image?.url;
+      assert.ok(
+        existsSync(distPathForSiteUrl(imageUrl, `${post.id}: image`)),
+        `${post.id}: image file must exist`,
+      );
+
+      assert.equal(
+        article.mainEntityOfPage?.["@type"],
+        "WebPage",
+        `${post.id}: mainEntityOfPage must be a WebPage`,
+      );
+      assert.equal(
+        article.mainEntityOfPage?.["@id"],
+        canonical,
+        `${post.id}: mainEntityOfPage must identify the canonical page`,
+      );
+
+      const items = breadcrumb.itemListElement;
+      assert.ok(Array.isArray(items) && items.length >= 2, `${post.id}: breadcrumb needs at least two items`);
+      items.forEach((item, index) => {
+        assert.equal(item["@type"], "ListItem");
+        assert.equal(item.position, index + 1);
+        assert.ok(typeof item.name === "string" && item.name.length > 0);
+        assertHttpsUrl(item.item, `${post.id}: breadcrumb item ${item.position}`);
+      });
+      assert.equal(items[0].item, `${BASE_URL}/`);
+      assert.equal(items[items.length - 1].item, canonical);
+    });
+  }
+});
