@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/BlogPost.astro
 title: "Case study: lossless XML integration with the first-class Complement"
-description: "Before and after: a plain model serializer drops comments, processing instructions and unknown children, while LutaML's Complement preserves them through parse, edit and put and checks the result with Canon."
+description: "Before and after: how LutaML's Complement keeps comments, processing instructions and unknown children through parse, edit and put."
 authors:
   - Ribose
 date: 2026-12-31
@@ -9,7 +9,7 @@ date: 2026-12-31
 
 # Case study: lossless XML integration with the first-class Complement
 
-Most XML integration begins with a model of the parts a service uses: an identifier, a title, a status. The document also contains comments, processing instructions, namespace declarations, extension elements and text residue that the model does not declare. A generated class has no field for that material, so a parse-and-emit cycle drops it. The output is still well-formed and the declared fields still match, which is why the loss is rarely noticed.
+Most XML integration begins with a model of the parts a service uses: an identifier, a title, a status. The document also contains comments, processing instructions, namespace declarations, extension elements and text residue that the model does not declare. A generated class has no field for that material, so a parse-and-emit cycle drops it. The output is still well-formed and the declared fields still match, which is why the loss is rarely noticed. If you have ever diffed an emitted document against its input, you have seen it.
 
 LutaML 0.12.19 made the unmodelled residue first class. This case study shows the before and after on a small catalogue document and links the implementation, the tests and the equivalence check.
 
@@ -45,7 +45,7 @@ Before 0.12.19, the emitted document keeps `<catalog uuid="c2">` and none of the
 
 ## After
 
-Since 0.12.19 every parsed XML model carries a `Lutaml::Model::Complement`. Parsing yields the model and the residue; serialization is a merge. Editing a modelled attribute projects the edit while the residue re-entangles around it.
+How do you keep the rest? Since 0.12.19 every parsed XML model carries a `Lutaml::Model::Complement`. Parsing yields the model and the residue; serialization is a merge. Editing a modelled attribute projects the edit while the residue re-entangles around it.
 
 ```ruby
 model, complement = Catalog.from_xml_with_complement(xml)
@@ -67,6 +67,23 @@ Canon.equivalent?(xml, emitted, profile: :spec_friendly)
 ```
 
 The Complement holds ordered entries in source document order, namespace uses as URI and prefix pairs, the prefix spellings actually used, unknown children, text, comment and processing-instruction residue, and document-level residue outside the root element. Put is a merge, never a replacement.
+
+Every parsed XML model carries its complement at `model.complement`, so the explicit `from_xml_with_complement` pair is a convenience rather than the only access. `Complement#empty?` answers whether a document carried residue, but it is not the same question as whether serialization needs a merge: clean documents still carry the namespace uses, prefix spellings and ordered entries that record how the document was written, and `merge_required?` tells the serialization lanes whether a merge changes the output. Residue nested below an element flags `nested_residue?` on the complements of its ancestors, so `empty?` answers false for every ancestor of residue, never for a sibling of the element carrying it.
+
+For an explicit put, pass the complement back with `Catalog.to_xml_with_complement(model, complement)` or `model.to_xml(complement: complement)`. Additions ride the same merge: `complement.add_namespace("urn:example:added", prefix: "ex")` records a namespace that the emitted document declares, even though no modelled attribute refers to it.
+
+```ruby
+# Explicit put with the complement
+emitted = Catalog.to_xml_with_complement(model, complement)
+
+# Namespace additions are part of the merge
+complement.add_namespace("urn:example:added", prefix: "ex")
+model.to_xml
+```
+
+## Limitations and the key-value lanes
+
+The guarantee is bounded by what the Complement records. It preserves unmodelled document material through parse, edit and put; it does not establish that the modelled values satisfy a schema or that an edit matches an intended business change, and those questions still belong to validation and to Canon comparison. On the key-value lanes, unmodelled keys are carried as `complement.unknown_fields` and merged back on put, with mapped keys taking precedence; a mapping that declares `map_unmapped` keeps its declared catch-all attribute instead, so its unknowns have a modelled home. On XML, a compiled-lane document whose nested residue cannot be attached records a named opt-out clause and takes the interpretive lane, as listed below; the fallback is part of the contract rather than a silent loss.
 
 ## Where the guarantee is enforced
 

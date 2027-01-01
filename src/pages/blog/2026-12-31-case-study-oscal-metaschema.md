@@ -37,6 +37,14 @@ Two capabilities now exist:
 
 The gem supports XML, JSON and YAML serialization with round-trip fidelity and is used by [metanorma-plugin-oscal](https://github.com/metanorma/metanorma-plugin-oscal). The counts and root-type list come from the [lutaml/oscal README](https://github.com/lutaml/oscal).
 
+### What the metaschema gem generates
+
+The `metaschema` gem covers more than parsing. It generates XSD 1.0 with built-in datatype restrictions and markup content models, JSON Schema draft-07 with imports resolved and inline definitions embedded, and standalone Ruby source for the generated `Lutaml::Model::Serializable` classes. It also emits a checksummed LML model bundle through `Metaschema::LmlModelExporter.export_from_file`, whose `verify_materialization` round trip is a checksum gate for the generated declarations. `Metaschema::ConstraintValidator` validates instances against the supported constraint subset: `allowed-values`, `matches`, `has-cardinality` and `is-unique`, including flag constraints. The feature matrix and known gaps are in the gem's `docs/metaschema-pipeline.adoc`.
+
+### Regenerating the OSCAL models
+
+How do you regenerate the models? In the `oscal` gem, model generation is a Ruby task rather than a hand edit. `bundle exec rake oscal:generate` regenerates OSCAL 1.2.1 into `lib/oscal/v1_2_1/all_models.rb`; `bundle exec rake oscal:generate[1.3.0]` targets a named version instead. At runtime `Oscal::VersionRegistry.available_versions` lists the registered versions, `Oscal::VersionRegistry.detect_version` reads the version from a document, and `Oscal::VersionRegistry.detect_model_type` identifies the root type. Each version gets its own `Lutaml::Model::Register` (`:oscal_1_2_1`) with a fallback chain to `:oscal_common` and `:default`, so the generated symbol type references resolve through the version module. The generated classes are standard `Lutaml::Model::Serializable` objects with typed attributes, and markup content fields such as `title`, `description` and `prose` return arrays; use `.content.join` for plain text or inspect the individual elements.
+
 On top of the generated classes, the 0.12.19 Complement work was verified against a self-contained OSCAL catalog fixture: parse, edit and put round trips are Canon-equivalent, and unmodelled residue survives the edit. The work landed in [lutaml/lutaml#1704](https://github.com/lutaml/lutaml/pull/1704) and [lutaml/lutaml#1705](https://github.com/lutaml/lutaml/pull/1705).
 
 ## Round-trip demonstration
@@ -73,15 +81,25 @@ For a lossless edit that touches a modelled value while keeping comments and ext
 ```ruby
 require "metaschema"
 
-# Parse, validate or round-trip a NIST Metaschema XML document
+# Parse, build and round-trip a NIST Metaschema XML document
 ms = Metaschema::Root.from_file("computer-example.xml")
+ms.schema_name    # => "Computer Model"
+ms.schema_version # => "0.0.5"
 
-# Generate Ruby classes from a Metaschema definition
-# Metaschema::ModelGenerator.to_ruby_source(...) — see the gemspec README
-# for the current arguments and options.
+# Generate dynamic Ruby/LutaML classes from a Metaschema module
+classes = Metaschema::ModelGenerator.generate_from_file("oscal_catalog_metaschema.xml")
+catalog_class = classes["Assembly_catalog"]
+
+# Generate XSD 1.0 and JSON Schema draft-07 from the same module
+xsd = Metaschema::XsdSchemaGenerator.generate_from_file("oscal_catalog_metaschema.xml")
+json_schema = Metaschema::JsonSchemaGenerator.generate_from_file("oscal_catalog_metaschema.xml")
 ```
 
-The metaschema gem is a work in progress and may not support every construct of the Metaschema specification; its README states that boundary. It generates XSD and JSON Schema as well as Ruby model classes, and it validates Metaschema XML against the Metaschema XML Schema.
+The metaschema gem is a work in progress and may not support every construct of the Metaschema specification; `docs/metaschema-pipeline.adoc` records the feature matrix and known gaps. It validates Metaschema XML against the Metaschema XML Schema, generates XSD and JSON Schema as well as Ruby model classes, and validates generated instances against the supported constraint subset.
+
+## Known limits of the metaschema gem
+
+Two limitations matter before you rely on the generated classes for OSCAL interchange. The first is markup prose: the Metaschema specification says `markup-line` and `markup-multiline` serialize to Markdown strings in JSON and YAML, but the generated models do not yet implement that mapping. A global markup field carries only its text content and drops inline markup elements, an inline markup field keeps nested objects, and markup does not survive an XML -> JSON -> XML round trip intact. Mapping markup to and from Markdown is follow-up work. The second is coverage: the gem documents which Metaschema features are supported and which are not in `docs/metaschema-pipeline.adoc`, and unsupported constructs should be treated as outside the guarantee rather than as settled behavior.
 
 ## The boundary with NIST Metaschema Java and XSLT
 

@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/BlogPost.astro
 title: "Case study: validation receipts and refusal boundaries for AI agent contracts"
-description: "Silent numeric coercion and ambiguous parsing break agent tool contracts. Here is how strict loaders, exact-value JSON, canonical checksums and named refusals turn a contract into a verifiable receipt."
+description: "Silent numeric coercion and ambiguous parsing break agent tool contracts. Strict loaders, exact-value JSON and validation receipts make a contract verifiable."
 authors:
   - Ribose
 date: 2026-12-31
@@ -9,13 +9,13 @@ date: 2026-12-31
 
 # Case study: validation receipts and refusal boundaries for AI agent contracts
 
-An agent tool call has the same problem as any other integration: if the parser quietly changes the payload, the caller cannot tell. JSON numbers pass through floating point, duplicate object keys disappear, YAML readers disagree about anchors and aliases, and a decimal such as `0.15` can return in exponent form. The call succeeds and the value is no longer the one the contract specified.
+An agent tool call has the same problem as any other integration: if the parser quietly changes the payload, you cannot tell. JSON numbers pass through floating point, duplicate object keys disappear, YAML readers disagree about anchors and aliases, and a decimal such as `0.15` can return in exponent form. The call succeeds and the value is no longer the one the contract specified.
 
-This case study shows the failure, the LutaML runtime primitives that answer it, and the receipt pattern a host can build from them. It also states what LutaML does not ship today.
+This case study shows the failure, the LutaML runtime primitives that answer it, and the validation receipt helpers the TypeScript runtime now ships. It also states the limits of those helpers and what LutaML does not ship today.
 
 ## Before: silent acceptance
 
-Three failure classes are common in agent pipelines:
+What goes wrong? Three failure classes are common in agent pipelines:
 
 1. **Inexact numbers.** A decimal or a large integer is parsed as a JSON number, loses lexical form or loses precision beyond 2^53, and is re-emitted differently.
 2. **Ambiguous input.** Duplicate object keys are overwritten; YAML anchors, aliases and tags or YAML 1.1/1.2 divergent scalars make two readers disagree about the same bytes.
@@ -46,9 +46,28 @@ A real refusal row from the shared LML refusal corpus shows the shape. This case
 
 The corpus also covers `non_serializable_default`, `reserved_member` and `unsupported_mapping` reasons, alongside accepted controls. The current generated counts are on the [conformance page](/conformance); the dataset itself is the source of truth.
 
-## Building a validation receipt
+## Validation receipts
 
-LutaML does not prescribe one receipt format. It provides deterministic inputs a host can record with the result:
+The TypeScript runtime now defines a receipt format, `lutaml-validation-receipt-v1`, and the helpers that produce and check it. `createValidationReceipt({ input, format, kind })` runs the strict loader for a `document`, `bundle` or `manifest` and returns a frozen receipt; invalid input produces a receipt with `result.valid: false` rather than throwing. The record carries the input SHA-256, the canonical `lml_checksum`, the result or first error (`reason`, `location`, `detail`), the tool version, and a `receipt_digest` computed over the canonical JSON receipt without that field, so an edit to any field is detected.
+
+```ts
+import { createValidationReceipt, validationReceiptJson, verifyValidationReceipt } from "lutaml";
+
+const receipt = createValidationReceipt({ input: bytes, format: "json", kind: "bundle" });
+
+// Check the receipt shape and digest, with or without trusted digest pins.
+verifyValidationReceipt(receipt, { expectedLmlChecksum: trustedChecksum });
+
+// Supply the original bytes to re-run validation and confirm the receipt still matches.
+verifyValidationReceipt(receipt, { input: bytes, expectedLmlChecksum: trustedChecksum });
+
+// Canonical receipt JSON is the payload for an external signature.
+const payload = validationReceiptJson(receipt);
+```
+
+When an external authenticity anchor is required, `signPayload` and `verifyPayload` work over exact payload bytes, and the bundle and manifest helpers (`signBundle`, `verifyBundleSignature`, `signManifest`, `verifyManifestSignature`) wrap the same `lutaml-detached-signature-v1` envelope with Ed25519, ECDSA P-256 or RSA keys. From the command line, `lutaml receipt bundle bundle.json --out bundle.receipt.json` writes the receipt and `lutaml verify receipt bundle.receipt.json --input bundle.json --expected-lml-checksum sha256:...` checks it. Signing needs Node crypto, and the helpers start no server.
+
+The receipt records the loader verdict; it does not replace the host's record of which fields were used. A host that also wants the deterministic inputs below can include them alongside the receipt:
 
 | Receipt field | Runtime source | Purpose |
 |---|---|---|
@@ -59,7 +78,7 @@ LutaML does not prescribe one receipt format. It provides deterministic inputs a
 | Security bounds applied | `LmlSecurityBounds` defaults or explicit overrides (`CODE_MAX_INPUT_BYTES`, `CODE_MAX_TREE_DEPTH`, `CODE_MAX_NODES`, `CODE_MAX_COLLECTION_LENGTH`, `CODE_MAX_RECURSION_DEPTH`) | Shows which limits were enforced before materialization |
 | Artifact digest | Manifest digest from `generateArtifacts` / `verifyArtifacts` | Verifies generated models and codecs are unchanged |
 
-The bounds are implemented in [lutaml-rs/src/lml/bounds.rs](https://github.com/lutaml/lutaml-rs/blob/main/src/lml/bounds.rs) and tested in [tests/lml_security_bounds.rs](https://github.com/lutaml/lutaml-rs/blob/main/tests/lml_security_bounds.rs).
+The bounds are implemented in [lutaml-rs/src/lml/bounds.rs](https://github.com/lutaml/lutaml-rs/blob/main/src/lml/bounds.rs) and tested in [tests/lml_security_bounds.rs](https://github.com/lutaml/lutaml-rs/blob/main/tests/lml_security_bounds.rs). The compatibility `validateBundle` path checks bundle identity and graph integrity; its documented limitation is that it does not perform complete mapping or facet semantics validation, class generation, artifact-manifest verification or instance serialization, which the generated codecs and artifact helpers cover separately. A receipt is therefore evidence about the LML contract, not a substitute for domain validation.
 
 ## Code: validate, pin the identity, refuse with structure
 
@@ -112,12 +131,12 @@ The portable workflow is documented in [Cross-language models with LML](https://
 
 ## The MCP boundary
 
-The Model Context Protocol standardises how agents discover and invoke tools; it does not define the payload's domain model, exact numeric encoding or canonical identity. LutaML does not ship an MCP server. The composition is:
+The Model Context Protocol standardises how agents discover and invoke tools; it does not define the payload's domain model, exact numeric encoding or canonical identity. The TypeScript runtime can export MCP tool definitions with `exportMcpTools`, each carrying `inputSchema`, `outputSchema` and a `lutaml/contract` identity in `_meta`, but it emits schema definitions only and starts no MCP server. The composition is:
 
 1. Declare the tool input and output models once (LML or a supported model definition).
-2. Generate JSON Schema for the tool description and typed codecs for the handler.
+2. Export the tool description with `exportJsonSchema` or `exportMcpTools` and generate typed codecs for the handler.
 3. In the handler, load the input with a strict loader, enforce the declared security bounds, and act on the validated model.
-4. Return the canonical checksum and validation outcome alongside the result, so the caller can detect drift or relay a named refusal.
+4. Return the canonical checksum and validation outcome, or the `lutaml-validation-receipt-v1` receipt, alongside the result, so the caller can detect drift or relay a named refusal.
 
 The [ODCS and MCP comparison](/compare/odcs-mcp) states the division of responsibility and the limits in full.
 
@@ -130,8 +149,9 @@ curl -s https://raw.githubusercontent.com/lutaml/lutaml-testsuite/main/corpus/lm
 # The shared corpus manifest
 curl -s https://raw.githubusercontent.com/lutaml/lutaml-testsuite/main/manifest.json
 
-# The TypeScript runtime surface and README
+# The TypeScript runtime surface, contract and signing reference
 # https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md
+# https://github.com/lutaml/lutaml-ts/blob/main/docs/contract-and-signing.md
 
 # The Rust security bounds
 # https://github.com/lutaml/lutaml-rs/blob/main/src/lml/bounds.rs
@@ -145,6 +165,7 @@ For a local walkthrough of the verified fixtures, open the [playground](/playgro
 - [For AI engineers](/for/ai-engineers)
 - [Compare with ODCS and MCP](/compare/odcs-mcp)
 - [lutaml-ts runtime surface](https://github.com/lutaml/lutaml-ts/blob/main/docs/runtime-surface.md)
+- [lutaml-ts contract, signatures and receipts](https://github.com/lutaml/lutaml-ts/blob/main/docs/contract-and-signing.md)
 - [lutaml-rs README](https://github.com/lutaml/lutaml-rs)
 - [LML contract reference](https://github.com/lutaml/lutaml/blob/main/docs/_references/lml-contract.adoc)
 - [LML cross-language guide](https://github.com/lutaml/lutaml/blob/main/docs/_guides/lml-cross-language.adoc)
